@@ -1,4 +1,6 @@
-const PROD_BACKEND_FALLBACK = "https://revakalp-2461.onrender.com";
+// The storefront and the API are served from the same domain (revakalp.com),
+// so in production every request goes to a relative "/api/..." path.
+// Set VITE_API_URL at build time only if the API lives on a different host.
 const LOCAL_BACKEND_FALLBACK = "http://localhost:5000";
 const LOCAL_URL_RE = /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/i;
 
@@ -13,9 +15,9 @@ export function getApiBaseUrl() {
     .replace(/\/+$/, "");
 
   if (raw && raw !== "undefined" && raw !== "null") {
-    // Prevent accidental localhost VITE_API_URL from breaking deployed Vercel builds
+    // Never let a localhost API URL leak into a deployed build
     if (isBrowser && !isLocalHost && LOCAL_URL_RE.test(raw)) {
-      return PROD_BACKEND_FALLBACK;
+      return "";
     }
     return raw;
   }
@@ -24,7 +26,8 @@ export function getApiBaseUrl() {
     return LOCAL_BACKEND_FALLBACK;
   }
 
-  return PROD_BACKEND_FALLBACK;
+  // Same origin: requests resolve to https://revakalp.com/api/...
+  return "";
 }
 
 export const API_BASE = getApiBaseUrl();

@@ -31,9 +31,18 @@ const hashToken = (token) =>
 
 const isCrossSiteHttps = (res) =>
   process.env.NODE_ENV === "production" ||
-  Boolean(process.env.RENDER) ||
   res?.req?.secure === true ||
   res?.req?.headers?.["x-forwarded-proto"] === "https";
+
+// Storefront and API are served from the same domain (revakalp.com), so "lax"
+// is the right default. Set COOKIE_SAMESITE=none only if the API is ever moved
+// to a different site than the storefront.
+const getSameSite = (secure) => {
+  const configured = String(process.env.COOKIE_SAMESITE || "").trim().toLowerCase();
+  if (configured === "none") return secure ? "none" : "lax";
+  if (configured === "strict") return "strict";
+  return "lax";
+};
 
 // 15-second in-memory grace window so simultaneous concurrent requests using an
 // about-to-rotate refresh cookie don't trigger false reuse wipeouts.
@@ -54,7 +63,7 @@ const getCookieOpts = (res) => {
   return {
     httpOnly: true,
     secure,
-    sameSite: secure ? "none" : "lax",
+    sameSite: getSameSite(secure),
     maxAge: 14 * 24 * 60 * 60 * 1000,
   };
 };
@@ -64,7 +73,7 @@ const getClearCookieOpts = (res) => {
   return {
     httpOnly: true,
     secure,
-    sameSite: secure ? "none" : "lax",
+    sameSite: getSameSite(secure),
   };
 };
 
@@ -207,7 +216,7 @@ export const refreshAccessToken = async (req, res) => {
     const incomingRefreshToken = req.cookies?.refreshToken;
 
     if (!incomingRefreshToken) {
-      // Cross-site fallback (e.g. third-party cookies blocked between Vercel & Render):
+      // Fallback when the refresh cookie is unavailable (e.g. blocked by the browser):
       // Allow sliding renewal if the client presents a valid active access token AND
       // the user still holds an active session in MongoDB (not logged out).
       const authHeader = req.headers.authorization;

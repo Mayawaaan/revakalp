@@ -29,11 +29,11 @@ dist-ssr
 .env.test.local
 .env.prod
 
-# Archives & brand kit source
+# Archives
 *.zip
-frontend.zip
-Revakalp_Official_Brand_Antigravity_Kit/
-Revakalp_Complete_Antigravity_Implementation_Kit/
+
+# Runtime upload scratch space (images are stored on Cloudinary)
+uploads/
 
 # Python cache
 __pycache__/

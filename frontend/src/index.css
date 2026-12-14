@@ -1,8 +1,6 @@
 @import "./styles/revakalp-brand-tokens.css";
 @import "tailwindcss";
 @import "./styles/revakalp-themes.css";
-@source not "./links_report.json";
-@source not "./pages/shop/SareeTypesPage.jsx";
 
 @theme inline {
   --color-brand-burgundy: var(--revakalp-burgundy);

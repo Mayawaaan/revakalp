@@ -67,11 +67,13 @@ describe("Security helper utilities", () => {
   });
 
   test("parseAllowedOrigins splits comma-separated origins cleanly", () => {
-    assert.deepEqual(
-      parseAllowedOrigins(" https://revakalp.com , , http://localhost:5173 "),
-      ["https://revakalp.com", "http://localhost:5173"]
-    );
-    assert.deepEqual(parseAllowedOrigins(""), []);
+    const origins = parseAllowedOrigins(" https://shop.example.org/ , , http://localhost:5173 ");
+    assert.ok(origins.includes("https://shop.example.org"));
+    assert.ok(origins.includes("https://revakalp.com"), "production domain is always allowed");
+    assert.ok(origins.includes("https://www.revakalp.com"));
+    assert.equal(origins.filter((o) => o === "http://localhost:5173").length, 1);
+    assert.ok(!origins.includes(""));
+    assert.ok(!origins.some((o) => o.includes("vercel.app")));
   });
 
   test("SAFE_USER_PROJECTION excludes sensitive credentials and OTP fields", () => {

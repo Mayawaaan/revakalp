@@ -1,14 +1,15 @@
 {
-  "name": "e-commerce",
+  "name": "revakalp",
   "version": "1.0.0",
-  "description": "",
+  "description": "Revakalp storefront and API, served together from revakalp.com",
   "main": "backend/server.js",
   "scripts": {
-    "dev": "node -e \"if(process.env.RENDER||process.env.NODE_ENV==='production'){import('./backend/server.js')}else{import('child_process').then(({spawn})=>{const c=spawn('npm',['run','dev:local'],{stdio:'inherit',shell:true});c.on('exit',code=>process.exit(code??0));})}\"",
+    "dev": "npm run dev:local",
     "dev:local": "concurrently \"nodemon backend/server.js\" \"npm run dev --prefix frontend\" \"cd ml && venv\\Scripts\\uvicorn.exe main:app\"",
     "dev:web": "concurrently \"nodemon backend/server.js\" \"npm run dev --prefix frontend\"",
-    "build": "npm install --prefix frontend && npm run build --prefix frontend",
-    "start": "node backend/server.js"
+    "build": "npm install --prefix frontend --include=dev && npm run build --prefix frontend",
+    "start": "node backend/server.js",
+    "test": "node --test backend/tests"
   },
   "keywords": [],
   "author": "",
@@ -18,7 +19,6 @@
     "axios": "^1.13.3",
     "bcryptjs": "^3.0.3",
     "cloudinary": "^2.9.0",
-    "concurrently": "^8.2.2",
     "cookie-parser": "^1.4.7",
     "cors": "^2.8.5",
     "dotenv": "^17.2.3",
@@ -26,24 +26,22 @@
     "express-mongo-sanitize": "^2.2.0",
     "express-rate-limit": "^8.7.1",
     "helmet": "^8.3.0",
-    "ioredis": "^5.8.2",
     "jsonwebtoken": "^9.0.3",
-    "mongodb": "^7.2.0",
     "mongoose": "^9.0.2",
     "multer": "^2.0.2",
     "nodemailer": "^8.0.1",
-    "nodemon": "^3.1.11",
     "pdfkit": "^0.17.2",
     "qrcode": "^1.5.4",
-    "razorpay": "^2.9.6",
-    "recharts": "^3.6.0",
-    "stripe": "^20.1.0",
     "xss-clean": "^0.1.4"
   },
   "devDependencies": {
     "stylelint": "^17.1.1",
     "stylelint-config-standard": "^40.0.0",
     "stylelint-config-tailwindcss": "^1.0.1",
-    "vite-plugin-glsl": "^1.6.0"
+    "concurrently": "^8.2.2",
+    "nodemon": "^3.1.11"
+  },
+  "engines": {
+    "node": ">=20"
   }
 }

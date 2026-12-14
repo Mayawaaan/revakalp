@@ -28,17 +28,20 @@ import {
   trackCampaignEvent,
 } from "./src/controllers/adminControllers/admin.cms.controller.js";
 import { recordStorefrontEvent } from "./src/controllers/adminControllers/admin.analytics.controller.js";
-import axios from "axios";
 import fs from "fs";
 import path from "path";
 
-const PORT = process.env.PORT;
+const PORT = Number(process.env.PORT) || 5000;
 const app = express();
 
 app.disable("x-powered-by");
 app.set("trust proxy", 1);
 
 const uploadsDir = path.resolve("uploads");
+// Built storefront (npm run build -> frontend/dist), served from this same app
+// so revakalp.com hosts both the website and the /api backend.
+const frontendDist = path.resolve("frontend", "dist");
+const frontendIndex = path.join(frontendDist, "index.html");
 if (!fs.existsSync(uploadsDir)) {
   fs.mkdirSync(uploadsDir);
 }
@@ -79,6 +82,25 @@ app.use(cors(corsOptions));
 
 app.use(
   helmet({
+    contentSecurityPolicy: {
+      useDefaults: false,
+      directives: {
+        defaultSrc: ["'self'"],
+        scriptSrc: ["'self'", "'unsafe-inline'", "https://checkout.razorpay.com"],
+        styleSrc: ["'self'", "'unsafe-inline'", "https://fonts.googleapis.com"],
+        fontSrc: ["'self'", "https://fonts.gstatic.com", "data:"],
+        imgSrc: ["'self'", "data:", "blob:", "https:"],
+        connectSrc: ["'self'", "https:"],
+        mediaSrc: ["'self'", "blob:", "https:"],
+        frameSrc: ["'self'", "https://api.razorpay.com", "https://checkout.razorpay.com"],
+        workerSrc: ["'self'", "blob:"],
+        objectSrc: ["'none'"],
+        baseUri: ["'self'"],
+        formAction: ["'self'"],
+        frameAncestors: ["'none'"],
+      },
+    },
+    crossOriginOpenerPolicy: { policy: "same-origin-allow-popups" },
     hsts: {
       maxAge: 31536000,
       includeSubDomains: true,
@@ -191,16 +213,6 @@ app.use(express.urlencoded({ extended: true, limit: "2mb" }));
 app.use(cookieParser());
 app.use(sanitizeRequest);
 
-if (process.env.BACKEND_URL) {
-  setInterval(async () => {
-    try {
-      await axios.get(`${process.env.BACKEND_URL}`);
-    } catch (e) {
-      console.log("Keepalive ping skipped:", e.message);
-    }
-  }, 10 * 60 * 1000);
-}
-
 app.use("/api/auth", authRoutes);
 app.use("/api/collections", collectionRoutes);
 app.use("/api/cart", cartRoutes);
@@ -219,6 +231,39 @@ app.get("/api/cms/active", getActiveCampaigns);
 app.post("/api/cms/:id/track", trackCampaignEvent);
 app.post("/api/analytics/event", analyticsEventLimiter, recordStorefrontEvent);
 app.use("/", seoRoutes);
+
+// Unknown API routes return JSON, never the storefront HTML
+app.use("/api", (req, res) => {
+  res.status(404).json({ message: "Not found" });
+});
+
+// Storefront: static assets + single-page-app fallback for client-side routes
+if (fs.existsSync(frontendIndex)) {
+  app.use(
+    express.static(frontendDist, {
+      index: false,
+      setHeaders(res, filePath) {
+        if (filePath.endsWith(".html")) {
+          res.setHeader("Cache-Control", "no-cache");
+        } else if (filePath.includes(`${path.sep}assets${path.sep}`)) {
+          res.setHeader("Cache-Control", "public, max-age=31536000, immutable");
+        } else {
+          res.setHeader("Cache-Control", "public, max-age=86400");
+        }
+      },
+    })
+  );
+
+  app.use((req, res, next) => {
+    if (req.method !== "GET" && req.method !== "HEAD") return next();
+    res.setHeader("Cache-Control", "no-cache");
+    return res.sendFile(frontendIndex);
+  });
+} else {
+  console.warn(
+    `Storefront build not found at ${frontendIndex}. Run "npm run build" to serve the website.`
+  );
+}
 
 // Global error handler — never expose internal stack traces to clients
 app.use((err, req, res, _next) => {
@@ -246,7 +291,7 @@ app.use((err, req, res, _next) => {
 });
 
 app.listen(PORT, () => {
-  console.log("server is running on http://localhost:" + PORT);
+  console.log("Revakalp server listening on port " + PORT);
 
   connectDB();
   if (!process.env.MONGO_URI) {
