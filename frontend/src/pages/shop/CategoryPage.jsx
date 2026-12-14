@@ -1,5 +1,5 @@
 import React from "react";
-import { Link } from "react-router-dom";
+import { Link, Navigate } from "react-router-dom";
 import { ArrowRight } from "lucide-react";
 import useStore from "../../store/store";
 import Breadcrums from "../../components/globalComponents/Breadcrums";
@@ -10,6 +10,7 @@ import LoadingSkeleton from "../../components/ui/LoadingSkeleton";
 import {
   ACTIVE_STOREFRONT_CATEGORIES,
   MENS_STOREFRONT_CATEGORIES,
+  STOREFRONT_LEHENGA_ONLY_MODE,
   matchesCategory,
   getCategoryTileArt,
   getAvailableStock,
@@ -29,6 +30,10 @@ const CategoryPage = () => {
       "Browse curated Revakalp collections — Sarees, Lehengas, Indo-Western, and Printed Tees, plus our upcoming Men's section.",
     canonicalPath: "/shop",
   });
+
+  if (STOREFRONT_LEHENGA_ONLY_MODE) {
+    return <Navigate to="/shop/lehenga/all" replace />;
+  }
 
   return (
     <div className="bg-[#F7F1E5] min-h-screen">

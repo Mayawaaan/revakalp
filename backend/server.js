@@ -23,18 +23,14 @@ import paymentRoutes from "./src/routes/payment.routes.js";
 import seoRoutes from "./src/routes/seo.routes.js";
 import complianceRoutes from "./src/routes/compliance.routes.js";
 import mlRoutes from "./src/routes/ml.routes.js";
-import { handleWebhook } from "./src/controllers/payment.controller.js";
 import {
   getActiveCampaigns,
   trackCampaignEvent,
 } from "./src/controllers/adminControllers/admin.cms.controller.js";
 import { recordStorefrontEvent } from "./src/controllers/adminControllers/admin.analytics.controller.js";
-import { razorpay } from "./src/lib/razorpay.js";
 import axios from "axios";
 import fs from "fs";
 import path from "path";
-
-export { razorpay };
 
 const PORT = process.env.PORT;
 const app = express();
@@ -98,18 +94,11 @@ app.use(
 app.use((req, res, next) => {
   res.setHeader(
     "Permissions-Policy",
-    'camera=(), microphone=(), geolocation=(), payment=(self "https://checkout.razorpay.com")'
+    "camera=(), microphone=(), geolocation=(), payment=(self)"
   );
   res.setHeader("X-Permitted-Cross-Domain-Policies", "none");
   next();
 });
-
-// Raw body Razorpay webhook MUST mount before express.json() for accurate HMAC verification
-app.post(
-  "/api/payment/webhook",
-  express.raw({ type: "application/json", limit: "2mb" }),
-  handleWebhook
-);
 
 const { clean: xssClean } = xssLib;
 const sanitizeRequest = (req, res, next) => {
@@ -192,8 +181,8 @@ app.use("/api/auth/login", authLimiter);
 app.use("/api/auth/signup", authLimiter);
 app.use("/api/auth/forgot-password", authLimiter);
 app.use("/api/auth/verify-otp-reset", authLimiter);
-app.use("/api/payment/create-order", paymentLimiter);
-app.use("/api/payment/verify-payment", paymentLimiter);
+app.use("/api/payment/create-qr", paymentLimiter);
+app.use("/api/payment/submit-utr", paymentLimiter);
 app.use("/api/coupons/verify", couponLimiter);
 app.use("/api/compliance/grievance", grievanceLimiter);
 
@@ -265,8 +254,5 @@ app.listen(PORT, () => {
   }
   if (!process.env.JWT_SECRET) {
     console.error("JWT_SECRET environment variable is NOT loaded.");
-  }
-  if (!process.env.RAZORPAY_KEY_ID) {
-    console.error("RAZORPAY_KEY_ID environment variable is NOT loaded.");
   }
 });

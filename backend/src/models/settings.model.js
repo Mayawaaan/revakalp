@@ -54,21 +54,24 @@ const settingsSchema = new mongoose.Schema(
       type: Boolean,
       default: true,
     },
-    razorpayEnabled: {
-      type: Boolean,
-      default: true,
-    },
     upiEnabled: {
       type: Boolean,
       default: true,
     },
-    demoPaymentMode: {
-      type: Boolean,
-      default: true,
-    },
-    razorpayKey: {
+    merchantUpiUri: {
       type: String,
+      trim: true,
       default: "",
+    },
+    merchantUpiId: {
+      type: String,
+      trim: true,
+      default: "",
+    },
+    merchantUpiName: {
+      type: String,
+      trim: true,
+      default: "Revakalp",
     },
     stripeEnabled: {
       type: Boolean,

@@ -6,6 +6,7 @@ import SectionHeading from "../ui/SectionHeading";
 import {
   ACTIVE_STOREFRONT_CATEGORIES,
   MENS_STOREFRONT_CATEGORIES,
+  STOREFRONT_LEHENGA_ONLY_MODE,
   matchesCategory,
   getCategoryTileArt,
   getAvailableStock,
@@ -81,20 +82,28 @@ export default function CategoryExpressions() {
             align="left"
           />
           <Link
-            to="/shop"
+            to={STOREFRONT_LEHENGA_ONLY_MODE ? "/shop/lehenga/all" : "/shop"}
             className="inline-flex items-center gap-2 text-[11px] uppercase tracking-[0.22em] font-semibold text-[#38131E] hover:text-[#2B0E17] border-b border-[#D4AF63] pb-1 self-start md:self-auto"
           >
-            See all collections <ArrowRight className="w-3.5 h-3.5" />
+            {STOREFRONT_LEHENGA_ONLY_MODE ? "Explore Lehengas" : "See all collections"}{" "}
+            <ArrowRight className="w-3.5 h-3.5" />
           </Link>
         </div>
 
-        {/* 9:16 Category Tiles: Sarees, Lehengas, Indo-Western */}
-        <div className="grid grid-cols-2 sm:grid-cols-3 gap-3.5 sm:gap-6">
+        {/* 9:16 Category Tiles */}
+        <div
+          className={
+            ACTIVE_STOREFRONT_CATEGORIES.length === 1
+              ? "grid grid-cols-1 max-w-sm mx-auto sm:mx-0 gap-6"
+              : "grid grid-cols-2 sm:grid-cols-3 gap-3.5 sm:gap-6"
+          }
+        >
           {ACTIVE_STOREFRONT_CATEGORIES.map((cat) => renderCategoryTile(cat))}
         </div>
 
-        {/* Men's Section Strip: Printed Tees, Suits, Kurta Pajama, Jodhpuri */}
-        <div className="pt-4 space-y-4">
+        {/* Men's Section Strip */}
+        {MENS_STOREFRONT_CATEGORIES.length > 0 && (
+          <div className="pt-4 space-y-4">
           <div className="flex items-center justify-between gap-4">
             <p className="text-[11px] uppercase tracking-[0.26em] font-semibold text-[#38131E]/75">
               Men&apos;s Section · Printed Tees &amp; Menswear
@@ -154,7 +163,8 @@ export default function CategoryExpressions() {
               );
             })}
           </div>
-        </div>
+          </div>
+        )}
       </div>
     </section>
   );

@@ -73,10 +73,9 @@ const Terms = () => {
           <PolicySection title="Payments & Order Acceptance">
             <p className="text-sm text-[#1A1718]/80 leading-relaxed">
               Please verify your shipping address and phone number carefully before ordering.
-              Online payments are processed through Razorpay and confirmed via server
-              verification; Cash on Delivery is offered subject to availability at checkout. We
-              reserve the right to cancel orders showing suspected fraud, pricing errors, or
-              incomplete delivery details.
+              Online payments are completed via direct dynamic UPI QR with UTR verification; Cash
+              on Delivery is offered subject to availability at checkout. We reserve the right to
+              cancel orders showing suspected fraud, pricing errors, or incomplete delivery details.
             </p>
           </PolicySection>
 

@@ -131,9 +131,10 @@ const PrivacyPolicy = () => {
           <PolicySection title="Third-Party Processors & Payment Security">
             <p className="text-sm text-[#1A1718]/80 leading-relaxed">
               We never sell, rent, or trade your personal data. Information is shared strictly
-              with service partners necessary to complete your purchase — including Razorpay
-              (PCI-DSS compliant payment processing; we never store card numbers, CVVs, or
-              UPI PINs on our servers), delivery couriers, and cloud media/email infrastructure.
+              with service partners necessary to complete your purchase — including delivery
+              couriers and cloud media/email infrastructure; online payments use direct UPI
+              payment verification and Revakalp never stores UPI PINs, bank credentials, or card
+              numbers on our servers.
             </p>
           </PolicySection>
 

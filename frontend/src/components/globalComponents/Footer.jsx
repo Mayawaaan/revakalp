@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { Facebook, Instagram } from "lucide-react";
 import BrandMark from "../brand/BrandMark";
 import useStore from "../../store/store";
+import { STOREFRONT_LEHENGA_ONLY_MODE } from "../../config/storefrontCategories";
 
 export default function Footer() {
   const settings = useStore((s) => s.settings);
@@ -20,8 +21,9 @@ export default function Footer() {
               <BrandMark variant="primaryDark" className="w-48 sm:w-56" />
             </Link>
             <p className="text-sm text-[#F7F1E5]/75 leading-relaxed max-w-sm">
-              An Indore store bringing together sarees, lehengas, Indo-Western pieces, and
-              everyday printed tees — in person and online.
+              {STOREFRONT_LEHENGA_ONLY_MODE
+                ? "An Indore boutique showcasing curated bridal and celebration lehengas — in person and online."
+                : "An Indore store bringing together sarees, lehengas, Indo-Western pieces, and everyday printed tees — in person and online."}
             </p>
             <div className="space-y-2 text-xs text-[#F7F1E5]/75">
               <p>{storeAddress}</p>
@@ -63,35 +65,39 @@ export default function Footer() {
             </h4>
             <ul className="space-y-2.5 text-sm text-[#F7F1E5]/80">
               <li>
-                <Link to="/shop" className="hover:text-[#F1D889] transition-colors">
-                  All Collections
-                </Link>
-              </li>
-              <li>
-                <Link to="/shop/saree" className="hover:text-[#F1D889] transition-colors">
-                  Sarees
-                </Link>
-              </li>
-              <li>
                 <Link to="/shop/lehenga/all" className="hover:text-[#F1D889] transition-colors">
                   Lehengas
                 </Link>
               </li>
-              <li>
-                <Link to="/shop/indo-western/all" className="hover:text-[#F1D889] transition-colors">
-                  Indo-Western
-                </Link>
-              </li>
-              <li>
-                <Link to="/shop/printed-tees/all" className="hover:text-[#F1D889] transition-colors">
-                  Printed Tees
-                </Link>
-              </li>
-              <li>
-                <Link to="/shop/kurta/all" className="hover:text-[#F1D889] transition-colors">
-                  Men (Coming Soon)
-                </Link>
-              </li>
+              {!STOREFRONT_LEHENGA_ONLY_MODE && (
+                <>
+                  <li>
+                    <Link to="/shop" className="hover:text-[#F1D889] transition-colors">
+                      All Collections
+                    </Link>
+                  </li>
+                  <li>
+                    <Link to="/shop/saree" className="hover:text-[#F1D889] transition-colors">
+                      Sarees
+                    </Link>
+                  </li>
+                  <li>
+                    <Link to="/shop/indo-western/all" className="hover:text-[#F1D889] transition-colors">
+                      Indo-Western
+                    </Link>
+                  </li>
+                  <li>
+                    <Link to="/shop/printed-tees/all" className="hover:text-[#F1D889] transition-colors">
+                      Printed Tees
+                    </Link>
+                  </li>
+                  <li>
+                    <Link to="/shop/kurta/all" className="hover:text-[#F1D889] transition-colors">
+                      Men (Coming Soon)
+                    </Link>
+                  </li>
+                </>
+              )}
             </ul>
           </div>
 
@@ -106,16 +112,20 @@ export default function Footer() {
                   About Us
                 </Link>
               </li>
-              <li>
-                <Link to="/heritage" className="hover:text-[#F1D889] transition-colors">
-                  Indian Textile Guide
-                </Link>
-              </li>
-              <li>
-                <Link to="/past-editions" className="hover:text-[#F1D889] transition-colors">
-                  Past Editions
-                </Link>
-              </li>
+              {!STOREFRONT_LEHENGA_ONLY_MODE && (
+                <>
+                  <li>
+                    <Link to="/heritage" className="hover:text-[#F1D889] transition-colors">
+                      Indian Textile Guide
+                    </Link>
+                  </li>
+                  <li>
+                    <Link to="/past-editions" className="hover:text-[#F1D889] transition-colors">
+                      Past Editions
+                    </Link>
+                  </li>
+                </>
+              )}
               <li>
                 <Link to="/contact" className="hover:text-[#F1D889] transition-colors">
                   Contact Us

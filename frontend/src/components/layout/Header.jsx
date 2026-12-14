@@ -7,6 +7,7 @@ import BrandMark from "../brand/BrandMark";
 import AnnouncementBar from "./AnnouncementBar";
 import MegaMenu from "./MegaMenu";
 import MobileNav from "./MobileNav";
+import { STOREFRONT_LEHENGA_ONLY_MODE } from "../../config/storefrontCategories";
 
 export default function Header({ tone }) {
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -142,20 +143,22 @@ export default function Header({ tone }) {
             aria-label="Primary storefront navigation"
             className="hidden lg:flex items-center justify-center gap-2.5 xl:gap-5 2xl:gap-6 text-[10px] xl:text-[11px] tracking-[0.1em] xl:tracking-[0.15em] uppercase font-medium"
           >
-            <div className="relative" onMouseEnter={() => setActiveMegaMenu("sarees")}>
-              <Link
-                to="/shop/saree"
-                onFocus={() => setActiveMegaMenu("sarees")}
-                className={`inline-flex items-center gap-0.5 xl:gap-1 py-2 border-b transition-colors whitespace-nowrap ${
-                  location.pathname.startsWith("/shop/saree")
-                    ? "border-[#D4AF63]"
-                    : "border-transparent hover:border-[#D4AF63]/60"
-                } ${navTextCls}`}
-              >
-                <span>Sarees</span>
-                <ChevronDown className="w-3 h-3 xl:w-3.5 xl:h-3.5 opacity-70 shrink-0" />
-              </Link>
-            </div>
+            {!STOREFRONT_LEHENGA_ONLY_MODE && (
+              <div className="relative" onMouseEnter={() => setActiveMegaMenu("sarees")}>
+                <Link
+                  to="/shop/saree"
+                  onFocus={() => setActiveMegaMenu("sarees")}
+                  className={`inline-flex items-center gap-0.5 xl:gap-1 py-2 border-b transition-colors whitespace-nowrap ${
+                    location.pathname.startsWith("/shop/saree")
+                      ? "border-[#D4AF63]"
+                      : "border-transparent hover:border-[#D4AF63]/60"
+                  } ${navTextCls}`}
+                >
+                  <span>Sarees</span>
+                  <ChevronDown className="w-3 h-3 xl:w-3.5 xl:h-3.5 opacity-70 shrink-0" />
+                </Link>
+              </div>
+            )}
 
             <NavLink
               to="/shop/lehenga/all"
@@ -168,71 +171,90 @@ export default function Header({ tone }) {
               Lehengas
             </NavLink>
 
-            <NavLink
-              to="/shop/indo-western/all"
-              className={({ isActive }) =>
-                `py-2 border-b transition-colors whitespace-nowrap ${
-                  isActive ? "border-[#D4AF63]" : "border-transparent hover:border-[#D4AF63]/60"
-                } ${navTextCls}`
-              }
-            >
-              Indo-Western
-            </NavLink>
-
-            <div className="relative" onMouseEnter={() => setActiveMegaMenu("men")}>
-              <button
-                type="button"
-                aria-expanded={activeMegaMenu === "men"}
-                onClick={() =>
-                  setActiveMegaMenu((prev) => (prev === "men" ? null : "men"))
-                }
-                onFocus={() => setActiveMegaMenu("men")}
-                className={`inline-flex items-center gap-0.5 xl:gap-1 py-2 border-b transition-colors uppercase tracking-[0.1em] xl:tracking-[0.15em] whitespace-nowrap cursor-pointer ${
-                  location.pathname.startsWith("/shop/printed-tees") ||
-                  location.pathname.startsWith("/shop/suit") ||
-                  location.pathname.startsWith("/shop/kurta") ||
-                  location.pathname.startsWith("/shop/jodhpuri")
-                    ? "border-[#D4AF63]"
-                    : "border-transparent hover:border-[#D4AF63]/60"
-                } ${navTextCls}`}
-              >
-                <span>Men</span>
-                <ChevronDown className="w-3 h-3 xl:w-3.5 xl:h-3.5 opacity-70 shrink-0" />
-              </button>
-            </div>
-
-            <div className="relative" onMouseEnter={() => setActiveMegaMenu("heritage")}>
+            {!STOREFRONT_LEHENGA_ONLY_MODE && (
               <NavLink
-                to="/heritage"
-                onFocus={() => setActiveMegaMenu("heritage")}
+                to="/shop/indo-western/all"
                 className={({ isActive }) =>
-                  `inline-flex items-center gap-0.5 xl:gap-1 py-2 border-b transition-colors whitespace-nowrap ${
-                    isActive || location.pathname.startsWith("/heritage")
-                      ? "border-[#D4AF63] text-[#F1D889]"
-                      : "border-transparent hover:border-[#D4AF63]/60"
-                  } ${navTextCls}`
-                }
-              >
-                <span>Heritage</span>
-                <ChevronDown className="w-3 h-3 xl:w-3.5 xl:h-3.5 opacity-70 shrink-0" />
-              </NavLink>
-            </div>
-
-            <div className="relative" onMouseEnter={() => setActiveMegaMenu("collections")}>
-              <NavLink
-                to="/shop"
-                end
-                onFocus={() => setActiveMegaMenu("collections")}
-                className={({ isActive }) =>
-                  `inline-flex items-center gap-0.5 xl:gap-1 py-2 border-b transition-colors whitespace-nowrap ${
+                  `py-2 border-b transition-colors whitespace-nowrap ${
                     isActive ? "border-[#D4AF63]" : "border-transparent hover:border-[#D4AF63]/60"
                   } ${navTextCls}`
                 }
               >
-                <span>Collections</span>
-                <ChevronDown className="w-3 h-3 xl:w-3.5 xl:h-3.5 opacity-70 shrink-0" />
+                Indo-Western
               </NavLink>
-            </div>
+            )}
+
+            {!STOREFRONT_LEHENGA_ONLY_MODE && (
+              <div className="relative" onMouseEnter={() => setActiveMegaMenu("men")}>
+                <button
+                  type="button"
+                  aria-expanded={activeMegaMenu === "men"}
+                  onClick={() =>
+                    setActiveMegaMenu((prev) => (prev === "men" ? null : "men"))
+                  }
+                  onFocus={() => setActiveMegaMenu("men")}
+                  className={`inline-flex items-center gap-0.5 xl:gap-1 py-2 border-b transition-colors uppercase tracking-[0.1em] xl:tracking-[0.15em] whitespace-nowrap cursor-pointer ${
+                    location.pathname.startsWith("/shop/printed-tees") ||
+                    location.pathname.startsWith("/shop/suit") ||
+                    location.pathname.startsWith("/shop/kurta") ||
+                    location.pathname.startsWith("/shop/jodhpuri")
+                      ? "border-[#D4AF63]"
+                      : "border-transparent hover:border-[#D4AF63]/60"
+                  } ${navTextCls}`}
+                >
+                  <span>Men</span>
+                  <ChevronDown className="w-3 h-3 xl:w-3.5 xl:h-3.5 opacity-70 shrink-0" />
+                </button>
+              </div>
+            )}
+
+            {!STOREFRONT_LEHENGA_ONLY_MODE && (
+              <div className="relative" onMouseEnter={() => setActiveMegaMenu("heritage")}>
+                <NavLink
+                  to="/heritage"
+                  onFocus={() => setActiveMegaMenu("heritage")}
+                  className={({ isActive }) =>
+                    `inline-flex items-center gap-0.5 xl:gap-1 py-2 border-b transition-colors whitespace-nowrap ${
+                      isActive || location.pathname.startsWith("/heritage")
+                        ? "border-[#D4AF63] text-[#F1D889]"
+                        : "border-transparent hover:border-[#D4AF63]/60"
+                    } ${navTextCls}`
+                  }
+                >
+                  <span>Heritage</span>
+                  <ChevronDown className="w-3 h-3 xl:w-3.5 xl:h-3.5 opacity-70 shrink-0" />
+                </NavLink>
+              </div>
+            )}
+
+            {STOREFRONT_LEHENGA_ONLY_MODE ? (
+              <NavLink
+                to="/shop/lehenga/all"
+                className={({ isActive }) =>
+                  `py-2 border-b transition-colors whitespace-nowrap ${
+                    isActive ? "border-[#D4AF63]" : "border-transparent hover:border-[#D4AF63]/60"
+                  } ${navTextCls}`
+                }
+              >
+                Collections
+              </NavLink>
+            ) : (
+              <div className="relative" onMouseEnter={() => setActiveMegaMenu("collections")}>
+                <NavLink
+                  to="/shop"
+                  end
+                  onFocus={() => setActiveMegaMenu("collections")}
+                  className={({ isActive }) =>
+                    `inline-flex items-center gap-0.5 xl:gap-1 py-2 border-b transition-colors whitespace-nowrap ${
+                      isActive ? "border-[#D4AF63]" : "border-transparent hover:border-[#D4AF63]/60"
+                    } ${navTextCls}`
+                  }
+                >
+                  <span>Collections</span>
+                  <ChevronDown className="w-3 h-3 xl:w-3.5 xl:h-3.5 opacity-70 shrink-0" />
+                </NavLink>
+              </div>
+            )}
 
             <NavLink
               to="/about"
@@ -405,18 +427,20 @@ export default function Header({ tone }) {
           }`}
         >
           <div className="max-w-7xl mx-auto px-3 sm:px-6 h-10 flex items-center gap-4 sm:gap-6 text-[10.5px] uppercase tracking-[0.18em] font-medium whitespace-nowrap">
-            <NavLink
-              to="/shop/saree"
-              className={({ isActive }) =>
-                `py-1 border-b transition-colors ${
-                  isActive || location.pathname.startsWith("/shop/saree")
-                    ? "border-[#D4AF63]"
-                    : "border-transparent"
-                } ${navTextCls}`
-              }
-            >
-              Sarees
-            </NavLink>
+            {!STOREFRONT_LEHENGA_ONLY_MODE && (
+              <NavLink
+                to="/shop/saree"
+                className={({ isActive }) =>
+                  `py-1 border-b transition-colors ${
+                    isActive || location.pathname.startsWith("/shop/saree")
+                      ? "border-[#D4AF63]"
+                      : "border-transparent"
+                  } ${navTextCls}`
+                }
+              >
+                Sarees
+              </NavLink>
+            )}
             <NavLink
               to="/shop/lehenga/all"
               className={({ isActive }) =>
@@ -427,55 +451,59 @@ export default function Header({ tone }) {
             >
               Lehengas
             </NavLink>
-            <NavLink
-              to="/shop/indo-western/all"
-              className={({ isActive }) =>
-                `py-1 border-b transition-colors ${
-                  isActive ? "border-[#D4AF63]" : "border-transparent"
-                } ${navTextCls}`
-              }
-            >
-              Indo-Western
-            </NavLink>
-            <NavLink
-              to="/shop/printed-tees/all"
-              className={({ isActive }) =>
-                `py-1 border-b transition-colors ${
-                  isActive ||
-                  location.pathname.startsWith("/shop/printed-tees") ||
-                  location.pathname.startsWith("/shop/suit") ||
-                  location.pathname.startsWith("/shop/kurta") ||
-                  location.pathname.startsWith("/shop/jodhpuri")
-                    ? "border-[#D4AF63]"
-                    : "border-transparent"
-                } ${navTextCls}`
-              }
-            >
-              Men
-            </NavLink>
-            <NavLink
-              to="/heritage"
-              className={({ isActive }) =>
-                `py-1 border-b transition-colors ${
-                  isActive || location.pathname.startsWith("/heritage")
-                    ? "border-[#D4AF63]"
-                    : "border-transparent"
-                } ${navTextCls}`
-              }
-            >
-              Heritage
-            </NavLink>
-            <NavLink
-              to="/shop"
-              end
-              className={({ isActive }) =>
-                `py-1 border-b transition-colors ${
-                  isActive ? "border-[#D4AF63]" : "border-transparent"
-                } ${navTextCls}`
-              }
-            >
-              Collections
-            </NavLink>
+            {!STOREFRONT_LEHENGA_ONLY_MODE && (
+              <>
+                <NavLink
+                  to="/shop/indo-western/all"
+                  className={({ isActive }) =>
+                    `py-1 border-b transition-colors ${
+                      isActive ? "border-[#D4AF63]" : "border-transparent"
+                    } ${navTextCls}`
+                  }
+                >
+                  Indo-Western
+                </NavLink>
+                <NavLink
+                  to="/shop/printed-tees/all"
+                  className={({ isActive }) =>
+                    `py-1 border-b transition-colors ${
+                      isActive ||
+                      location.pathname.startsWith("/shop/printed-tees") ||
+                      location.pathname.startsWith("/shop/suit") ||
+                      location.pathname.startsWith("/shop/kurta") ||
+                      location.pathname.startsWith("/shop/jodhpuri")
+                        ? "border-[#D4AF63]"
+                        : "border-transparent"
+                    } ${navTextCls}`
+                  }
+                >
+                  Men
+                </NavLink>
+                <NavLink
+                  to="/heritage"
+                  className={({ isActive }) =>
+                    `py-1 border-b transition-colors ${
+                      isActive || location.pathname.startsWith("/heritage")
+                        ? "border-[#D4AF63]"
+                        : "border-transparent"
+                    } ${navTextCls}`
+                  }
+                >
+                  Heritage
+                </NavLink>
+                <NavLink
+                  to="/shop"
+                  end
+                  className={({ isActive }) =>
+                    `py-1 border-b transition-colors ${
+                      isActive ? "border-[#D4AF63]" : "border-transparent"
+                    } ${navTextCls}`
+                  }
+                >
+                  Collections
+                </NavLink>
+              </>
+            )}
             <NavLink
               to="/about"
               className={({ isActive }) =>

@@ -21,7 +21,7 @@ import RelatedProducts from "../../components/products/RelatedProducts";
 import Reviews from "../../components/reviews/Reviews";
 import { buildBreadcrumbSchema, useSeoMeta } from "../../utils/seo";
 import { trackEvent } from "../../utils/analytics";
-import { getEffectivePrice } from "../../config/storefrontCategories";
+import { getEffectivePrice, matchesCategory } from "../../config/storefrontCategories";
 import { findTraditionForProduct } from "../../data/heritageTraditions";
 import {
   getProductColorVariants,
@@ -805,7 +805,8 @@ const ProductDetailsPage = () => {
                   const specs = product.specs || {};
                   const includedValue =
                     specs.includedPieces ||
-                    (typeof specs.blouseIncluded === "boolean"
+                    (matchesCategory(product, "saree") &&
+                    typeof specs.blouseIncluded === "boolean"
                       ? specs.blouseIncluded
                         ? "Includes unstitched blouse piece"
                         : "Blouse piece not included"

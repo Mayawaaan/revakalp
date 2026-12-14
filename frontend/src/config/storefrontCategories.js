@@ -104,13 +104,20 @@ export const STOREFRONT_CATEGORIES = [
   },
 ];
 
-export const ACTIVE_STOREFRONT_CATEGORIES = STOREFRONT_CATEGORIES.filter(
-  (c) => c.section === "featured" && !c.emptySection
-);
+/**
+ * Flip this flag to `false` when ready to showcase Sarees, Indo-Western,
+ * Printed Tees, and Men's categories publicly alongside Lehengas.
+ * Admin Panel always remains unaffected and can edit all categories anytime.
+ */
+export const STOREFRONT_LEHENGA_ONLY_MODE = true;
 
-export const MENS_STOREFRONT_CATEGORIES = STOREFRONT_CATEGORIES.filter(
-  (c) => c.section === "men"
-);
+export const ACTIVE_STOREFRONT_CATEGORIES = STOREFRONT_LEHENGA_ONLY_MODE
+  ? STOREFRONT_CATEGORIES.filter((c) => c.id === "lehenga")
+  : STOREFRONT_CATEGORIES.filter((c) => c.section === "featured" && !c.emptySection);
+
+export const MENS_STOREFRONT_CATEGORIES = STOREFRONT_LEHENGA_ONLY_MODE
+  ? []
+  : STOREFRONT_CATEGORIES.filter((c) => c.section === "men");
 
 export const MENS_EMPTY_CATEGORY_IDS = new Set(["suit", "kurta", "jodhpuri"]);
 
@@ -129,6 +136,12 @@ export const normalizeSlug = (value = "") =>
 
 export const isEmptyMensCategory = (slug = "") =>
   MENS_EMPTY_ALIASES.has(normalizeSlug(slug));
+
+export const isStorefrontVisibleProduct = (product) => {
+  if (!product) return false;
+  if (!STOREFRONT_LEHENGA_ONLY_MODE) return true;
+  return matchesCategory(product, "lehenga");
+};
 
 const REDUNDANT_ALL_SLUGS = new Set([
   "all",

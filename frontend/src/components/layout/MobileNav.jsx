@@ -3,7 +3,10 @@ import { Link } from "react-router-dom";
 import { X, ChevronDown, Heart, ShoppingBag, Search, User as UserIcon, LogOut, Shield } from "lucide-react";
 import BrandMark from "../brand/BrandMark";
 import { FEATURED_HERITAGE_TRADITIONS } from "../../data/heritageTraditions";
-import { isRedundantAllEntry } from "../../config/storefrontCategories";
+import {
+  STOREFRONT_LEHENGA_ONLY_MODE,
+  isRedundantAllEntry,
+} from "../../config/storefrontCategories";
 
 export default function MobileNav({
   open,
@@ -91,7 +94,11 @@ export default function MobileNav({
             className="w-full min-h-[44px] flex items-center gap-3 px-4 py-2.5 rounded-[2px] bg-[#FBF7EE] border border-[#38131E]/18 text-sm text-[#1A1718]/75 mb-4"
           >
             <Search className="w-4 h-4 text-[#38131E]" />
-            <span>Search sarees, lehengas, Indo-Western…</span>
+            <span>
+              {STOREFRONT_LEHENGA_ONLY_MODE
+                ? "Search lehengas, colors, fabrics…"
+                : "Search sarees, lehengas, Indo-Western…"}
+            </span>
           </button>
 
           <nav className="divide-y divide-[#38131E]/10" aria-label="Mobile storefront links">
@@ -105,90 +112,100 @@ export default function MobileNav({
 
             <button
               type="button"
-              onClick={() => onNavigate("/shop/all/all?sort=newest")}
+              onClick={() =>
+                onNavigate(
+                  STOREFRONT_LEHENGA_ONLY_MODE
+                    ? "/shop/lehenga/all?sort=newest"
+                    : "/shop/all/all?sort=newest"
+                )
+              }
               className="w-full min-h-[46px] text-left px-2 py-2.5 text-base font-serif text-[#38131E]"
             >
               New Arrivals
             </button>
 
             {/* Indian Textiles Accordion */}
-            <div>
-              <button
-                type="button"
-                onClick={() => toggleGroup("heritage")}
-                aria-expanded={expanded === "heritage"}
-                className="w-full min-h-[46px] flex items-center justify-between px-2 py-2.5 text-base font-serif text-[#38131E]"
-              >
-                <span>Indian Textiles</span>
-                <ChevronDown
-                  className={`w-4 h-4 transition-transform ${expanded === "heritage" ? "rotate-180" : ""}`}
-                />
-              </button>
-              {expanded === "heritage" && (
-                <div className="pl-5 pr-2 pb-3 space-y-1">
-                  <button
-                    type="button"
-                    onClick={() => onNavigate("/heritage")}
-                    className="w-full min-h-[40px] text-left px-3 py-1.5 text-xs uppercase tracking-[0.16em] text-[#38131E] font-semibold bg-[#EFE6D5] rounded-[2px]"
-                  >
-                    Explore All 29 States
-                  </button>
-                  {FEATURED_HERITAGE_TRADITIONS.map((trad) => (
+            {!STOREFRONT_LEHENGA_ONLY_MODE && (
+              <div>
+                <button
+                  type="button"
+                  onClick={() => toggleGroup("heritage")}
+                  aria-expanded={expanded === "heritage"}
+                  className="w-full min-h-[46px] flex items-center justify-between px-2 py-2.5 text-base font-serif text-[#38131E]"
+                >
+                  <span>Indian Textiles</span>
+                  <ChevronDown
+                    className={`w-4 h-4 transition-transform ${expanded === "heritage" ? "rotate-180" : ""}`}
+                  />
+                </button>
+                {expanded === "heritage" && (
+                  <div className="pl-5 pr-2 pb-3 space-y-1">
                     <button
-                      key={trad.slug}
                       type="button"
-                      onClick={() => onNavigate(`/heritage/${trad.slug}`)}
-                      className="w-full min-h-[40px] text-left px-3 py-1.5 text-sm text-[#1A1718]/85 hover:bg-[#FBF7EE]"
+                      onClick={() => onNavigate("/heritage")}
+                      className="w-full min-h-[40px] text-left px-3 py-1.5 text-xs uppercase tracking-[0.16em] text-[#38131E] font-semibold bg-[#EFE6D5] rounded-[2px]"
                     >
-                      {trad.name}
+                      Explore All 29 States
                     </button>
-                  ))}
-                </div>
-              )}
-            </div>
+                    {FEATURED_HERITAGE_TRADITIONS.map((trad) => (
+                      <button
+                        key={trad.slug}
+                        type="button"
+                        onClick={() => onNavigate(`/heritage/${trad.slug}`)}
+                        className="w-full min-h-[40px] text-left px-3 py-1.5 text-sm text-[#1A1718]/85 hover:bg-[#FBF7EE]"
+                      >
+                        {trad.name}
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </div>
+            )}
 
             {/* Sarees Accordion */}
-            <div>
-              <button
-                type="button"
-                onClick={() => toggleGroup("sarees")}
-                aria-expanded={expanded === "sarees"}
-                className="w-full min-h-[46px] flex items-center justify-between px-2 py-2.5 text-base font-serif text-[#38131E]"
-              >
-                <span>Sarees</span>
-                <ChevronDown
-                  className={`w-4 h-4 transition-transform ${expanded === "sarees" ? "rotate-180" : ""}`}
-                />
-              </button>
-              {expanded === "sarees" && (
-                <div className="pl-5 pr-2 pb-3 space-y-1">
-                  <button
-                    type="button"
-                    onClick={() => onNavigate("/shop/saree/all")}
-                    className="w-full min-h-[40px] text-left px-3 py-1.5 text-xs uppercase tracking-[0.16em] text-[#38131E] font-semibold"
-                  >
-                    All Sarees
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => onNavigate("/shop/saree")}
-                    className="w-full min-h-[40px] text-left px-3 py-1.5 text-sm text-[#1A1718]/80"
-                  >
-                    Saree Categories
-                  </button>
-                  {visibleSareeTypes.slice(0, 6).map((t) => (
+            {!STOREFRONT_LEHENGA_ONLY_MODE && (
+              <div>
+                <button
+                  type="button"
+                  onClick={() => toggleGroup("sarees")}
+                  aria-expanded={expanded === "sarees"}
+                  className="w-full min-h-[46px] flex items-center justify-between px-2 py-2.5 text-base font-serif text-[#38131E]"
+                >
+                  <span>Sarees</span>
+                  <ChevronDown
+                    className={`w-4 h-4 transition-transform ${expanded === "sarees" ? "rotate-180" : ""}`}
+                  />
+                </button>
+                {expanded === "sarees" && (
+                  <div className="pl-5 pr-2 pb-3 space-y-1">
                     <button
-                      key={t.slug || t._id}
                       type="button"
-                      onClick={() => onNavigate(`/shop/saree/${t.slug}`)}
+                      onClick={() => onNavigate("/shop/saree/all")}
+                      className="w-full min-h-[40px] text-left px-3 py-1.5 text-xs uppercase tracking-[0.16em] text-[#38131E] font-semibold"
+                    >
+                      All Sarees
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => onNavigate("/shop/saree")}
                       className="w-full min-h-[40px] text-left px-3 py-1.5 text-sm text-[#1A1718]/80"
                     >
-                      {t.name}
+                      Saree Categories
                     </button>
-                  ))}
-                </div>
-              )}
-            </div>
+                    {visibleSareeTypes.slice(0, 6).map((t) => (
+                      <button
+                        key={t.slug || t._id}
+                        type="button"
+                        onClick={() => onNavigate(`/shop/saree/${t.slug}`)}
+                        className="w-full min-h-[40px] text-left px-3 py-1.5 text-sm text-[#1A1718]/80"
+                      >
+                        {t.name}
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </div>
+            )}
 
             <button
               type="button"
@@ -198,66 +215,72 @@ export default function MobileNav({
               Lehengas
             </button>
 
-            <button
-              type="button"
-              onClick={() => onNavigate("/shop/indo-western/all")}
-              className="w-full min-h-[46px] text-left px-2 py-2.5 text-base font-serif text-[#38131E]"
-            >
-              Indo-Western
-            </button>
-
-            {/* Men Accordion */}
-            <div>
+            {!STOREFRONT_LEHENGA_ONLY_MODE && (
               <button
                 type="button"
-                onClick={() => toggleGroup("men")}
-                aria-expanded={expanded === "men"}
-                className="w-full min-h-[46px] flex items-center justify-between px-2 py-2.5 text-base font-serif text-[#38131E]"
+                onClick={() => onNavigate("/shop/indo-western/all")}
+                className="w-full min-h-[46px] text-left px-2 py-2.5 text-base font-serif text-[#38131E]"
               >
-                <span>Men</span>
-                <ChevronDown
-                  className={`w-4 h-4 transition-transform ${expanded === "men" ? "rotate-180" : ""}`}
-                />
+                Indo-Western
               </button>
-              {expanded === "men" && (
-                <div className="pl-5 pr-2 pb-3 space-y-1">
-                  {[
-                    { label: "Printed Tees", to: "/shop/printed-tees/all", active: true },
-                    { label: "Suits", to: "/shop/suit/all" },
-                    { label: "Kurta Pajama", to: "/shop/kurta/all" },
-                    { label: "Jodhpuri", to: "/shop/jodhpuri/all" },
-                  ].map((item) => (
-                    <button
-                      key={item.to}
-                      type="button"
-                      onClick={() => onNavigate(item.to)}
-                      className="w-full min-h-[40px] flex items-center justify-between text-left px-3 py-1.5 text-sm text-[#1A1718]/80"
-                    >
-                      <span className={item.active ? "font-medium text-[#38131E]" : ""}>
-                        {item.label}
-                      </span>
-                      <span
-                        className={`text-[10px] uppercase tracking-wider ${
-                          item.active
-                            ? "text-[#38131E] font-semibold"
-                            : "text-[#38131E]/55"
-                        }`}
-                      >
-                        {item.active ? "Shop" : "Coming Soon"}
-                      </span>
-                    </button>
-                  ))}
-                </div>
-              )}
-            </div>
+            )}
 
-            <button
-              type="button"
-              onClick={() => onNavigate("/past-editions")}
-              className="w-full min-h-[46px] text-left px-2 py-2.5 text-base font-serif text-[#38131E]"
-            >
-              Past Editions
-            </button>
+            {/* Men Accordion */}
+            {!STOREFRONT_LEHENGA_ONLY_MODE && (
+              <div>
+                <button
+                  type="button"
+                  onClick={() => toggleGroup("men")}
+                  aria-expanded={expanded === "men"}
+                  className="w-full min-h-[46px] flex items-center justify-between px-2 py-2.5 text-base font-serif text-[#38131E]"
+                >
+                  <span>Men</span>
+                  <ChevronDown
+                    className={`w-4 h-4 transition-transform ${expanded === "men" ? "rotate-180" : ""}`}
+                  />
+                </button>
+                {expanded === "men" && (
+                  <div className="pl-5 pr-2 pb-3 space-y-1">
+                    {[
+                      { label: "Printed Tees", to: "/shop/printed-tees/all", active: true },
+                      { label: "Suits", to: "/shop/suit/all" },
+                      { label: "Kurta Pajama", to: "/shop/kurta/all" },
+                      { label: "Jodhpuri", to: "/shop/jodhpuri/all" },
+                    ].map((item) => (
+                      <button
+                        key={item.to}
+                        type="button"
+                        onClick={() => onNavigate(item.to)}
+                        className="w-full min-h-[40px] flex items-center justify-between text-left px-3 py-1.5 text-sm text-[#1A1718]/80"
+                      >
+                        <span className={item.active ? "font-medium text-[#38131E]" : ""}>
+                          {item.label}
+                        </span>
+                        <span
+                          className={`text-[10px] uppercase tracking-wider ${
+                            item.active
+                              ? "text-[#38131E] font-semibold"
+                              : "text-[#38131E]/55"
+                          }`}
+                        >
+                          {item.active ? "Shop" : "Coming Soon"}
+                        </span>
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </div>
+            )}
+
+            {!STOREFRONT_LEHENGA_ONLY_MODE && (
+              <button
+                type="button"
+                onClick={() => onNavigate("/past-editions")}
+                className="w-full min-h-[46px] text-left px-2 py-2.5 text-base font-serif text-[#38131E]"
+              >
+                Past Editions
+              </button>
+            )}
 
             <button
               type="button"

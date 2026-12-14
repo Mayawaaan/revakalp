@@ -1,29 +1,15 @@
 import React, { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { Loader2, Banknote } from "lucide-react";
+import { Loader2, Banknote, QrCode } from "lucide-react";
 import useStore from "../../../store/store";
 import CartTotal from "../../../components/cart/CartTotal";
-import DemoPaymentModal from "../../../components/cart/DemoPaymentModal";
+import LiveQrPaymentModal from "../../../components/cart/LiveQrPaymentModal";
 import PageHero from "../../../components/globalComponents/PageHero";
 import EditorialButton from "../../../components/ui/EditorialButton";
 import { trackEvent } from "../../../utils/analytics";
 
-const loadRazorpayScript = () => {
-  return new Promise((resolve) => {
-    if (window.Razorpay) {
-      resolve(true);
-      return;
-    }
-    const script = document.createElement("script");
-    script.src = "https://checkout.razorpay.com/v1/checkout.js";
-    script.onload = () => resolve(true);
-    script.onerror = () => resolve(false);
-    document.body.appendChild(script);
-  });
-};
-
 const PlaceOrder = () => {
-  const [method, setMethod] = useState("cod");
+  const [method, setMethod] = useState("upi_qr");
   const navigate = useNavigate();
 
   const {
@@ -36,8 +22,7 @@ const PlaceOrder = () => {
     applyCoupon,
     removeCoupon,
     couponCode,
-    createRazorpayOrder,
-    verifyRazorpayPayment,
+    createQrPayment,
     cancelPendingPayment,
   } = useStore();
 
@@ -57,9 +42,7 @@ const PlaceOrder = () => {
   const [productError, setProductError] = useState(null);
   const [couponInput, setCouponInput] = useState("");
   const [acceptedPolicies, setAcceptedPolicies] = useState(false);
-  const [demoSession, setDemoSession] = useState(null);
-
-  const isDemoPayment = settings?.demoPaymentMode !== false;
+  const [liveQrSession, setLiveQrSession] = useState(null);
 
   const onChangeHandler = (event) => {
     const { name, value } = event.target;
@@ -90,13 +73,10 @@ const PlaceOrder = () => {
   };
 
   useEffect(() => {
-    if (!isDemoPayment) {
-      loadRazorpayScript();
-    }
     if (cart?.length > 0) {
       trackEvent("begin_checkout", { itemCount: cart.length });
     }
-  }, [cart?.length, isDemoPayment]);
+  }, [cart?.length]);
 
   const onSubmitHandler = async (e) => {
     e?.preventDefault();
@@ -169,98 +149,25 @@ const PlaceOrder = () => {
       } finally {
         setPlacing(false);
       }
-    } else if (method === "razorpay" || method === "upi") {
-      if (!isDemoPayment && !settings?.razorpayEnabled) {
-        showToast("Online payment is currently disabled", "error");
+    } else if (method === "upi_qr") {
+      if (settings?.upiEnabled === false) {
+        showToast("UPI QR payment is currently disabled", "error");
         setPlacing(false);
         return;
       }
       try {
-        // Server calculates authoritative price, reserves stock, and creates internal pending order
-        const checkoutSession = await createRazorpayOrder({
+        const qrSession = await createQrPayment({
           shippingAddress,
-          paymentMethod: method,
+          paymentMethod: "upi_qr",
           notes: orderDetails.notes,
         });
 
-        if (checkoutSession?.demoMode || String(checkoutSession?.order?.id || "").startsWith("demo_order_")) {
-          setDemoSession({
-            ...checkoutSession,
-            paymentMethod: method,
-          });
-          setPlacing(false);
-          return;
-        }
-
-        const res = await loadRazorpayScript();
-        if (!res) {
-          await cancelPendingPayment?.({
-            internalOrderId: checkoutSession?.internalOrderId,
-            gatewayOrderId: checkoutSession?.order?.id,
-          }).catch(() => {});
-          showToast("Razorpay SDK failed to load. Are you online?", "error");
-          setPlacing(false);
-          return;
-        }
-
-        const gatewayOrder = checkoutSession.order;
-        const internalOrderId = checkoutSession.internalOrderId;
-
-        const options = {
-          key: settings?.razorpayKey || import.meta.env.VITE_RAZORPAY_KEY,
-          amount: gatewayOrder.amount,
-          currency: gatewayOrder.currency,
-          order_id: gatewayOrder.id,
-          name: settings?.storeName || "REVAKALP",
-          method:
-            method === "upi"
-              ? { upi: true }
-              : { card: true, netbanking: true },
-          modal: {
-            ondismiss: () => setPlacing(false),
-          },
-          handler: async (response) => {
-            try {
-              setPlacing(true);
-              const data = await verifyRazorpayPayment({
-                razorpay_order_id: response.razorpay_order_id,
-                razorpay_payment_id: response.razorpay_payment_id,
-                razorpay_signature: response.razorpay_signature,
-                internalOrderId,
-              });
-
-              if (!data.success) {
-                showToast("Payment verification failed", "error");
-                return;
-              }
-
-              await Promise.all([fetchCart?.(), fetchOrders?.()]);
-              showToast("Payment verified and order confirmed!", "success");
-              navigate("/order-success", { state: { order: data.order } });
-            } catch (err) {
-              showToast(
-                err?.message || "Payment verification failed. Contact support if debited.",
-                "error"
-              );
-            } finally {
-              setPlacing(false);
-            }
-          },
-          prefill: {
-            name: `${formData.firstName} ${formData.lastName}`,
-            email: formData.email,
-            contact: formData.phone,
-          },
-        };
-
-        const paymentObject = new window.Razorpay(options);
-        paymentObject.open();
+        setLiveQrSession(qrSession);
+        setPlacing(false);
       } catch (error) {
-        if (error.productId) {
-          setProductError(error.productId);
-        }
+        if (error.productId) setProductError(error.productId);
         showToast(
-          error?.message || "Unable to initiate Razorpay payment. Please try again.",
+          error?.message || "Could not generate payment QR. Please try again.",
           "error"
         );
         setPlacing(false);
@@ -268,44 +175,21 @@ const PlaceOrder = () => {
     }
   };
 
-  const handleDemoPaymentSuccess = async (response) => {
-    setPlacing(true);
-    try {
-      const data = await verifyRazorpayPayment(response);
-      if (!data.success) {
-        showToast(data.message || "Demo payment verification failed", "error");
-        return;
-      }
-      setDemoSession(null);
-      await Promise.all([fetchCart?.(), fetchOrders?.()]);
-      showToast("Demo payment completed and order confirmed!", "success");
-      navigate("/order-success", { state: { order: data.order } });
-    } catch (err) {
-      showToast(err?.message || "Failed to verify demo payment", "error");
-    } finally {
-      setPlacing(false);
-    }
+  const handleLiveQrConfirmed = async (confirmedOrder, isUtrPending = false) => {
+    setLiveQrSession(null);
+    await Promise.all([fetchCart?.(), fetchOrders?.()]);
+    showToast(
+      isUtrPending
+        ? "Payment reference recorded — your order is pending verification."
+        : "UPI payment verified and order confirmed!",
+      "success"
+    );
+    navigate("/order-success", { state: { order: confirmedOrder } });
   };
 
-  const handleDemoPaymentFailure = async (response) => {
-    setPlacing(true);
-    try {
-      const data = await verifyRazorpayPayment(response);
-      setDemoSession(null);
-      showToast(
-        data?.message || "Demo payment failed (simulated). Reserved stock released.",
-        "error"
-      );
-    } catch (err) {
-      showToast(err?.message || "Demo payment simulation failed", "error");
-    } finally {
-      setPlacing(false);
-    }
-  };
-
-  const handleDemoPaymentCancel = async () => {
-    const active = demoSession;
-    setDemoSession(null);
+  const handleLiveQrCancel = async () => {
+    const active = liveQrSession;
+    setLiveQrSession(null);
     if (!active) return;
     try {
       await cancelPendingPayment?.({
@@ -523,20 +407,15 @@ const PlaceOrder = () => {
               <h2 className="font-serif text-xl sm:text-2xl text-[#38131E]">
                 How would you like to pay?
               </h2>
-              {isDemoPayment && (
-                <p className="mt-1.5 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-[2px] bg-[#D4AF63]/20 border border-[#D4AF63]/50 text-[11px] font-medium text-[#38131E]">
-                  Demo Payment Mode active — Card &amp; UPI payments are simulated with no real charge.
-                </p>
-              )}
             </div>
 
-            <div className="grid grid-cols-3 gap-2 sm:gap-3" role="radiogroup" aria-label="Payment method">
+            <div className="grid grid-cols-2 gap-3" role="radiogroup" aria-label="Payment method">
               {[
-                { key: "cod", label: "Cash on Delivery" },
-                { key: "razorpay", label: "Razorpay", img: "/razorpay.svg" },
-                { key: "upi", label: "UPI", img: "/upi.png" },
+                { key: "upi_qr", label: "Scan UPI QR", sub: "GPay · PhonePe · Paytm", icon: QrCode },
+                { key: "cod", label: "COD", sub: "Cash on Delivery", icon: Banknote },
               ].map((item) => {
                 const selected = method === item.key;
+                const Icon = item.icon;
                 return (
                   <button
                     key={item.key}
@@ -544,19 +423,18 @@ const PlaceOrder = () => {
                     role="radio"
                     aria-checked={selected}
                     onClick={() => setMethod(item.key)}
-                    className={`min-h-[54px] sm:min-h-[58px] rounded-[2px] border p-2 sm:p-3 flex flex-col items-center justify-center gap-1 transition-all cursor-pointer ${
+                    className={`min-h-[64px] sm:min-h-[68px] rounded-[2px] border p-2.5 sm:p-3 flex flex-col items-center justify-center gap-1 transition-all cursor-pointer ${
                       selected
                         ? "border-[#38131E] bg-[#38131E]/6 ring-1 ring-[#D4AF63]"
                         : "border-[#38131E]/18 bg-white hover:border-[#38131E]/40"
                     }`}
                   >
-                    {item.img ? (
-                      <img src={item.img} alt={item.label} className="h-5 sm:h-7 max-w-full object-contain" />
-                    ) : (
-                      <span className="inline-flex items-center gap-1 sm:gap-1.5 text-[11px] sm:text-xs font-semibold text-[#38131E]">
-                        <Banknote className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" /> COD
-                      </span>
-                    )}
+                    <span className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-[#38131E]">
+                      <Icon className="w-4 h-4 shrink-0" /> {item.label}
+                    </span>
+                    <span className="text-[10px] sm:text-[11px] text-[#38131E]/65 truncate max-w-full">
+                      {item.sub}
+                    </span>
                   </button>
                 );
               })}
@@ -583,10 +461,7 @@ const PlaceOrder = () => {
                 <Link to="/privacy-policy" className="text-[#38131E] font-semibold underline">
                   Privacy Policy
                 </Link>
-                .{" "}
-                {isDemoPayment
-                  ? "Online payments currently run in Demo Payment Mode (no real charge)."
-                  : "Online payments are processed securely via Razorpay."}
+                . Online payments are processed directly via dynamic UPI QR.
               </span>
             </label>
 
@@ -613,19 +488,13 @@ const PlaceOrder = () => {
         </div>
       </form>
 
-      <DemoPaymentModal
-        isOpen={Boolean(demoSession)}
-        session={demoSession}
+      <LiveQrPaymentModal
+        isOpen={Boolean(liveQrSession)}
+        session={liveQrSession}
         storeName={settings?.storeName || "REVAKALP"}
         currencySymbol={settings?.currencySymbol || "₹"}
-        customer={{
-          name: `${formData.firstName} ${formData.lastName}`.trim(),
-          email: formData.email,
-          phone: formData.phone,
-        }}
-        onSuccess={handleDemoPaymentSuccess}
-        onFailure={handleDemoPaymentFailure}
-        onCancel={handleDemoPaymentCancel}
+        onConfirmed={handleLiveQrConfirmed}
+        onCancel={handleLiveQrCancel}
       />
     </div>
   );

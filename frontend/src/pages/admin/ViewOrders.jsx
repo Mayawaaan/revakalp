@@ -173,6 +173,51 @@ const OrderDrawer = ({
             </div>
           </div>
 
+          {/* Payment Details */}
+          <div className="space-y-2">
+            <p className="text-xs uppercase tracking-wider text-[#7A6A6E] font-semibold">
+              Payment
+            </p>
+            <div className="bg-white border border-[#38131E]/15 rounded-2xl p-4 space-y-2 text-sm">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-[#5C4E52]">Method</span>
+                <span className="font-semibold uppercase text-[#38131E]">
+                  {order.paymentMethod || "COD"}
+                </span>
+              </div>
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-[#5C4E52]">Payment Status</span>
+                <span className="font-medium text-[#1A1718]">
+                  {order.paymentStatus || "initiated"}
+                </span>
+              </div>
+              {order.utrNumber && (
+                <div className="flex items-center justify-between gap-2 pt-1 border-t border-[#38131E]/10">
+                  <span className="text-[#5C4E52]">UPI UTR Ref</span>
+                  <span className="font-mono font-semibold text-amber-800 bg-amber-50 px-2 py-0.5 rounded border border-amber-200">
+                    {order.utrNumber}
+                  </span>
+                </div>
+              )}
+              {order.gatewayPaymentId && order.gatewayPaymentId !== order.utrNumber && (
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-[#5C4E52]">Gateway Payment ID</span>
+                  <span className="font-mono text-xs text-[#1A1718]">
+                    {order.gatewayPaymentId}
+                  </span>
+                </div>
+              )}
+              {order.gatewayQrId && (
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-[#5C4E52]">Dynamic QR ID</span>
+                  <span className="font-mono text-xs text-[#1A1718]">
+                    {order.gatewayQrId}
+                  </span>
+                </div>
+              )}
+            </div>
+          </div>
+
           {/* Customer */}
           <div className="space-y-2">
             <p className="text-xs uppercase tracking-wider text-[#7A6A6E] font-semibold">Customer</p>

@@ -20,7 +20,7 @@ const OurPolicy = () => {
     },
     {
       title: "Safe, Simple Checkout",
-      desc: "Secure Razorpay payments or Cash on Delivery.",
+      desc: "Instant Dynamic UPI QR or Cash on Delivery.",
     },
     {
       title: "Visit Us in Indore",

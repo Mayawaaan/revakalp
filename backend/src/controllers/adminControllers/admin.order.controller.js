@@ -2,8 +2,12 @@ import crypto from "crypto";
 import Order from "../../models/order.model.js";
 import Product from "../../models/product.model.js";
 import InventoryMovement from "../../models/inventoryMovement.model.js";
+import Coupon from "../../models/coupon.model.js";
 import { isValidOrderTransition } from "../order.controller.js";
-import { releaseReservationById } from "../../services/inventory.service.js";
+import {
+  commitReservationByToken,
+  releaseReservationById,
+} from "../../services/inventory.service.js";
 
 const VALID_STATUSES = [
   "PendingPayment",
@@ -62,6 +66,21 @@ export const updateOrderStatus = async (req, res) => {
       return res.status(400).json({
         message: `Transition from ${order.status} to ${status} is not allowed`,
       });
+    }
+
+    if (status === "Confirmed" && order.paymentStatus === "pending") {
+      for (const token of order.reservationIds || []) {
+        await commitReservationByToken(token, {
+          channel: order.channel || "web",
+          orderId: order._id,
+          actorId: req.user?._id,
+        });
+      }
+      if (order.couponCode && !order.couponCounted) {
+        await Coupon.updateOne({ code: order.couponCode }, { $inc: { usedCount: 1 } });
+        order.couponCounted = true;
+      }
+      order.paymentStatus = "verified_success";
     }
 
     if (status === "Cancelled") {

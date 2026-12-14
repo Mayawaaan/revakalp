@@ -13,7 +13,7 @@ import {
   getSentimentAnalytics,
   getDeepAnalytics,
 } from "../controllers/adminControllers/admin.analytics.controller.js";
-import { getSettings, updateSettings } from "../controllers/adminControllers/admin.settings.controller.js";
+import { getSettings, updateSettings, previewUpiQr } from "../controllers/adminControllers/admin.settings.controller.js";
 import { createProduct, updateProduct, deleteProduct, getAllProductsAdmin, getAdminProductById, deleteAllProducts, linkProductColors } from "../controllers/adminControllers/admin.product.controller.js";
 import { getAllOrders, getOrderById, updateOrderStatus, recordReturnDecision } from "../controllers/adminControllers/admin.order.controller.js";
 import { createCoupon, updateCoupon, deleteCoupon, getAllCoupons } from "../controllers/adminControllers/admin.coupon.controller.js";
@@ -57,6 +57,7 @@ router.get("/analytics/sentiment", protectRoute, protectAdminRoute, getSentiment
 // Admin settings routes
 router.get("/settings", protectRoute, protectAdminRoute, getSettings);
 router.put("/settings", protectRoute, protectAdminRoute, updateSettings);
+router.post("/settings/preview-upi-qr", protectRoute, protectAdminRoute, previewUpiQr);
 
 // Admin product management routes
 router.get("/products/", protectRoute, protectAdminRoute, getAllProductsAdmin);

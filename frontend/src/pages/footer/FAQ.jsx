@@ -35,7 +35,7 @@ const FAQS = [
   },
   {
     q: "Can I pay Cash on Delivery?",
-    a: "When Cash on Delivery is active for your order, you'll see it available as a choice right at checkout alongside Razorpay UPI, cards, and netbanking.",
+    a: "When Cash on Delivery is active for your order, you'll see it available as a choice right at checkout alongside instant dynamic UPI QR payment.",
   },
   {
     q: "How do sizes work across sarees and stitched pieces?",

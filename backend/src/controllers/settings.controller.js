@@ -16,6 +16,13 @@ export const getPublicSettings = async (req, res) => {
       themeMode: settings.themeMode,
     });
 
+    const merchantUpiId = settings.merchantUpiId || process.env.MERCHANT_UPI_ID || "";
+    const merchantUpiUri = settings.merchantUpiUri || process.env.MERCHANT_UPI_URI || "";
+    const upiConfigured = Boolean(
+      merchantUpiId.includes("@") ||
+        merchantUpiUri.toLowerCase().startsWith("upi://pay")
+    );
+
     // Return only public settings (exclude sensitive data like admin2FA)
     res.status(200).json({
       storeName: settings.storeName,
@@ -26,12 +33,12 @@ export const getPublicSettings = async (req, res) => {
       deliveryFee: settings.deliveryFee,
       codEnabled: settings.codEnabled,
       stripeEnabled: settings.stripeEnabled,
-      razorpayEnabled: settings.razorpayEnabled,
       upiEnabled: settings.upiEnabled,
-      demoPaymentMode: settings.demoPaymentMode !== false,
+      upiConfigured,
+      merchantUpiId,
+      merchantUpiName: settings.merchantUpiName || settings.storeName || "Revakalp",
       emailNotifications: settings.emailNotifications,
       stripeKey: settings.stripeKey,
-      razorpayKey: settings.razorpayKey,
       storeDescription: settings.storeDescription,
       phone: settings.phone,
       address: settings.address,

@@ -1,4 +1,5 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
+import jsQR from "jsqr";
 import {
   Store,
   Truck,
@@ -12,9 +13,64 @@ import {
   Sun,
   Moon,
   Check,
+  QrCode,
+  Upload,
 } from "lucide-react";
 import useStore from "../../store/store";
 import { useTheme } from "../../context/themeConfig";
+
+async function decodeUpiQrFromImageFile(file) {
+  const objectUrl = URL.createObjectURL(file);
+  try {
+    const img = await new Promise((resolve, reject) => {
+      const image = new Image();
+      image.onload = () => resolve(image);
+      image.onerror = () => reject(new Error("Could not load selected image"));
+      image.src = objectUrl;
+    });
+
+    const natW = img.naturalWidth || img.width;
+    const natH = img.naturalHeight || img.height;
+    if (!natW || !natH) {
+      throw new Error("Invalid image dimensions");
+    }
+
+    const attempts = [null, 1000, 600];
+    const canvas = document.createElement("canvas");
+    const ctx = canvas.getContext("2d", { willReadFrequently: true });
+    if (!ctx) {
+      throw new Error("Canvas context unavailable");
+    }
+
+    for (const maxSide of attempts) {
+      let width = natW;
+      let height = natH;
+      if (maxSide && Math.max(natW, natH) > maxSide) {
+        const scale = maxSide / Math.max(natW, natH);
+        width = Math.max(1, Math.round(natW * scale));
+        height = Math.max(1, Math.round(natH * scale));
+      }
+
+      canvas.width = width;
+      canvas.height = height;
+      ctx.fillStyle = "#FFFFFF";
+      ctx.fillRect(0, 0, width, height);
+      ctx.drawImage(img, 0, 0, width, height);
+
+      const imageData = ctx.getImageData(0, 0, width, height);
+      const decoded = jsQR(imageData.data, width, height, {
+        inversionAttempts: "attemptBoth",
+      });
+      if (decoded?.data) {
+        return decoded.data.trim();
+      }
+    }
+
+    return null;
+  } finally {
+    URL.revokeObjectURL(objectUrl);
+  }
+}
 
 const SectionCard = ({ icon, title, children }) => {
   const Icon = icon;
@@ -73,8 +129,14 @@ const Toggle = ({ name, checked, onChange, disabled, label }) => (
 );
 
 const Settings = () => {
-  const { settings, settingsLoading, fetchSettings, updateSettings, showToast } =
-    useStore();
+  const {
+    settings,
+    settingsLoading,
+    fetchSettings,
+    updateSettings,
+    previewAdminUpiQr,
+    showToast,
+  } = useStore();
   const {
     scheme,
     mode,
@@ -93,9 +155,10 @@ const Settings = () => {
     freeShippingThreshold: 500,
     deliveryFee: 50,
     codEnabled: true,
-    razorpayEnabled: true,
     upiEnabled: true,
-    demoPaymentMode: true,
+    merchantUpiUri: "",
+    merchantUpiId: "",
+    merchantUpiName: "Revakalp",
     emailNotifications: true,
     admin2FA: false,
     maintenanceMode: false,
@@ -114,6 +177,10 @@ const Settings = () => {
   });
   const [saving, setSaving] = useState(false);
   const [publishingTheme, setPublishingTheme] = useState(false);
+  const [decodingQr, setDecodingQr] = useState(false);
+  const [loadingQrPreview, setLoadingQrPreview] = useState(false);
+  const [qrPreview, setQrPreview] = useState(null);
+  const qrInputRef = useRef(null);
 
   useEffect(() => {
     fetchSettings();
@@ -131,11 +198,10 @@ const Settings = () => {
         freeShippingThreshold: settings.freeShippingThreshold || 500,
         deliveryFee: settings.deliveryFee || 50,
         codEnabled: settings.codEnabled !== undefined ? settings.codEnabled : true,
-        razorpayEnabled:
-          settings.razorpayEnabled !== undefined ? settings.razorpayEnabled : true,
         upiEnabled: settings.upiEnabled !== undefined ? settings.upiEnabled : true,
-        demoPaymentMode:
-          settings.demoPaymentMode !== undefined ? settings.demoPaymentMode : true,
+        merchantUpiUri: settings.merchantUpiUri || "",
+        merchantUpiId: settings.merchantUpiId || "",
+        merchantUpiName: settings.merchantUpiName || settings.storeName || "Revakalp",
         emailNotifications:
           settings.emailNotifications !== undefined ? settings.emailNotifications : true,
         admin2FA: settings.admin2FA !== undefined ? settings.admin2FA : false,
@@ -195,7 +261,83 @@ const Settings = () => {
 
   const handleChange = (e) => {
     const { name, value, type, checked } = e.target;
-    setFormData({ ...formData, [name]: type === "checkbox" ? checked : value });
+    const nextValue = type === "checkbox" ? checked : value;
+
+    setFormData((prev) => {
+      const next = { ...prev, [name]: nextValue };
+      if (name === "merchantUpiId" && prev.merchantUpiUri) {
+        const queryIdx = prev.merchantUpiUri.indexOf("?");
+        const uriPa =
+          queryIdx >= 0
+            ? (new URLSearchParams(prev.merchantUpiUri.slice(queryIdx + 1)).get("pa") || "").trim()
+            : "";
+        if (!uriPa || uriPa.toLowerCase() !== String(nextValue).trim().toLowerCase()) {
+          next.merchantUpiUri = "";
+        }
+      }
+      return next;
+    });
+
+    if (name === "merchantUpiId" || name === "merchantUpiName") {
+      setQrPreview(null);
+    }
+  };
+
+  const handleUpiQrImageUpload = async (e) => {
+    const file = e.target.files?.[0];
+    if (e.target) e.target.value = "";
+    if (!file) return;
+
+    setDecodingQr(true);
+    try {
+      const decodedText = await decodeUpiQrFromImageFile(file);
+      if (!decodedText || !/^upi:\/\/pay\?/i.test(decodedText)) {
+        showToast(
+          "No valid UPI QR found in image. Upload a clear PhonePe, Paytm, GPay, or Bank QR, or enter your UPI ID manually.",
+          "error"
+        );
+        return;
+      }
+
+      const params = new URLSearchParams(decodedText.slice(decodedText.indexOf("?") + 1));
+      const pa = (params.get("pa") || "").trim();
+      const pn = (params.get("pn") || "").trim();
+      if (!pa || !pa.includes("@")) {
+        showToast("Decoded QR does not contain a valid Merchant UPI ID.", "error");
+        return;
+      }
+
+      setFormData((prev) => ({
+        ...prev,
+        merchantUpiUri: decodedText,
+        merchantUpiId: pa,
+        merchantUpiName: pn || prev.merchantUpiName || prev.storeName || "Revakalp",
+      }));
+      setQrPreview(null);
+      showToast("Your UPI QR linked! Click Save Settings to apply.", "success");
+    } catch (error) {
+      showToast(error?.message || "Failed to read UPI QR image", "error");
+    } finally {
+      setDecodingQr(false);
+    }
+  };
+
+  const handlePreviewUpiQr = async () => {
+    setLoadingQrPreview(true);
+    try {
+      const preview = await previewAdminUpiQr({
+        merchantUpiUri: formData.merchantUpiUri,
+        merchantUpiId: formData.merchantUpiId,
+        merchantUpiName: formData.merchantUpiName,
+        sampleAmount: 199,
+      });
+      setQrPreview(preview);
+    } catch (error) {
+      setQrPreview(null);
+      showToast(error?.message || "Enter your UPI ID or upload your QR image first", "error");
+    } finally {
+      setLoadingQrPreview(false);
+    }
   };
 
   const handleSave = async () => {
@@ -479,18 +621,6 @@ const Settings = () => {
 
         <SectionCard icon={CreditCard} title="Payments">
           <Toggle
-            name="demoPaymentMode"
-            checked={formData.demoPaymentMode}
-            onChange={handleChange}
-            disabled={settingsLoading}
-            label="Demo Payment Mode (Simulated Online Checkout)"
-          />
-          <p className="text-xs text-[#1A1718]/60 -mt-2 pl-13">
-            When enabled, Razorpay &amp; UPI use a simulated checkout modal (no real money
-            charged) while still testing real orders and inventory reservation. Turn off when
-            live Razorpay keys are configured.
-          </p>
-          <Toggle
             name="codEnabled"
             checked={formData.codEnabled}
             onChange={handleChange}
@@ -498,19 +628,129 @@ const Settings = () => {
             label="Enable Cash on Delivery"
           />
           <Toggle
-            name="razorpayEnabled"
-            checked={formData.razorpayEnabled}
-            onChange={handleChange}
-            disabled={settingsLoading}
-            label="Enable Razorpay Payments"
-          />
-          <Toggle
             name="upiEnabled"
             checked={formData.upiEnabled}
             onChange={handleChange}
             disabled={settingsLoading}
-            label="Enable UPI Payments"
+            label="Enable Dynamic UPI QR Payments"
           />
+
+          <div className="pt-3 border-t border-[#38131E]/10 space-y-4">
+            <div className="rounded-xl border border-dashed border-[#38131E]/25 bg-[#F7F1E5]/70 p-4 space-y-2.5">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <p className="text-[11px] uppercase tracking-[0.18em] text-[#38131E] font-semibold flex items-center gap-1.5">
+                    <QrCode size={14} /> Link Your UPI QR Image
+                  </p>
+                  <p className="text-xs text-[#1A1718]/65 mt-0.5">
+                    Upload your PhonePe, Paytm, GPay, BHIM, or Bank QR image — checkout will
+                    use your merchant QR directly with the exact order amount locked in.
+                  </p>
+                </div>
+                <input
+                  ref={qrInputRef}
+                  type="file"
+                  accept="image/png,image/jpeg,image/webp"
+                  onChange={handleUpiQrImageUpload}
+                  className="hidden"
+                />
+                <button
+                  type="button"
+                  onClick={() => qrInputRef.current?.click()}
+                  disabled={decodingQr || settingsLoading}
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#38131E] text-[#F1D889] text-xs font-semibold hover:bg-[#2B0E17] transition-colors cursor-pointer disabled:opacity-50"
+                >
+                  {decodingQr ? (
+                    <Loader2 size={14} className="animate-spin" />
+                  ) : (
+                    <Upload size={14} />
+                  )}
+                  {formData.merchantUpiUri ? "Replace My UPI QR" : "Upload My UPI QR"}
+                </button>
+              </div>
+              {formData.merchantUpiUri && (
+                <div className="flex items-center justify-between gap-2 pt-1 text-xs text-emerald-800 bg-emerald-50 border border-emerald-200 rounded-lg px-3 py-1.5">
+                  <span className="truncate font-medium">
+                    Merchant QR linked ({formData.merchantUpiId})
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setFormData((prev) => ({ ...prev, merchantUpiUri: "" }));
+                      setQrPreview(null);
+                    }}
+                    className="text-[11px] text-emerald-900 underline shrink-0 cursor-pointer"
+                  >
+                    Clear QR link
+                  </button>
+                </div>
+              )}
+            </div>
+
+            <Field
+              label="Merchant UPI ID (VPA)"
+              hint="Auto-filled when you upload your UPI QR image, or enter directly (e.g. yourname@okicici)"
+            >
+              <input
+                type="text"
+                name="merchantUpiId"
+                value={formData.merchantUpiId}
+                onChange={handleChange}
+                placeholder="e.g. revakalp@okaxis"
+                className={inputCls}
+                disabled={settingsLoading}
+              />
+            </Field>
+            <Field label="Merchant UPI Display Name">
+              <input
+                type="text"
+                name="merchantUpiName"
+                value={formData.merchantUpiName}
+                onChange={handleChange}
+                placeholder="Revakalp"
+                className={inputCls}
+                disabled={settingsLoading}
+              />
+            </Field>
+
+            <div className="pt-1 space-y-3">
+              <button
+                type="button"
+                onClick={handlePreviewUpiQr}
+                disabled={loadingQrPreview || settingsLoading}
+                className="inline-flex items-center gap-2 px-4 py-2 rounded-xl border border-[#38131E]/25 bg-white text-xs font-semibold text-[#38131E] hover:border-[#38131E] transition-colors cursor-pointer disabled:opacity-50"
+              >
+                {loadingQrPreview ? (
+                  <Loader2 size={14} className="animate-spin" />
+                ) : (
+                  <QrCode size={14} />
+                )}
+                Test Dynamic QR Preview (₹199)
+              </button>
+
+              {qrPreview?.qrImageUrl && (
+                <div className="rounded-xl border border-[#D4AF63]/50 bg-white p-4 flex flex-col sm:flex-row items-center gap-4">
+                  <img
+                    src={qrPreview.qrImageUrl}
+                    alt="Test Dynamic UPI QR Preview"
+                    className="w-32 h-32 object-contain border border-[#38131E]/15 rounded-lg p-1 bg-white shrink-0"
+                  />
+                  <div className="space-y-1 text-xs text-[#1A1718]/80 text-center sm:text-left min-w-0">
+                    <p className="font-semibold text-[#38131E]">
+                      {qrPreview.merchantUpiName} · ₹{Number(qrPreview.sampleAmount || 199).toFixed(2)}
+                    </p>
+                    <p className="font-mono text-[11px] text-[#1A1718] break-all">
+                      VPA: {qrPreview.merchantUpiId}
+                    </p>
+                    <p className="text-[11px] text-[#1A1718]/65">
+                      Scan this with GPay / PhonePe / Paytm to verify your account &amp; exact ₹199.00
+                      pre-fill.
+                    </p>
+                  </div>
+                </div>
+              )}
+            </div>
+          </div>
         </SectionCard>
 
         <SectionCard icon={Bell} title="Notifications">

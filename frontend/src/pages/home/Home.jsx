@@ -13,6 +13,7 @@ import NewsletterBox from "../../components/homepage/NewsletterBox";
 import useReducedMotion from "../../components/motion/useReducedMotion";
 import useReveal from "../../components/motion/useReveal";
 import useStore from "../../store/store";
+import { STOREFRONT_LEHENGA_ONLY_MODE } from "../../config/storefrontCategories";
 import {
   buildOrganizationSchema,
   buildWebSiteSchema,
@@ -33,9 +34,12 @@ const Home = () => {
   }, [settings]);
 
   useSeoMeta({
-    title: "Weaving Life Into Time · Sarees, Lehengas & Indian Textiles",
-    description:
-      "Shop Revakalp Indore — curated Indian handloom sarees (Maheshwari, Banarasi, Chanderi, Kanjivaram, Paithani), bridal lehengas, Indo-Western wear, and printed tees.",
+    title: STOREFRONT_LEHENGA_ONLY_MODE
+      ? "Weaving Life Into Time · Bridal & Celebration Lehengas"
+      : "Weaving Life Into Time · Sarees, Lehengas & Indian Textiles",
+    description: STOREFRONT_LEHENGA_ONLY_MODE
+      ? "Shop Revakalp Indore — curated bridal and celebration lehengas available online and in store."
+      : "Shop Revakalp Indore — curated Indian handloom sarees (Maheshwari, Banarasi, Chanderi, Kanjivaram, Paithani), bridal lehengas, Indo-Western wear, and printed tees.",
     canonicalPath: "/",
     ogImage: "/branding/social/revakalp-open-graph-1200x630.png",
     jsonLd: homeJsonLd,
@@ -48,10 +52,10 @@ const Home = () => {
       <CategoryExpressions />
       <CampaignAdBanner slot="promo_banner" />
       <TrendingProducts />
-      <IndoWesternFeature />
-      <TextileExperience />
+      {!STOREFRONT_LEHENGA_ONLY_MODE && <IndoWesternFeature />}
+      {!STOREFRONT_LEHENGA_ONLY_MODE && <TextileExperience />}
       <OccasionEdit />
-      <PrintedTeesFeature />
+      {!STOREFRONT_LEHENGA_ONLY_MODE && <PrintedTeesFeature />}
       <StoreStory />
       <NewsletterBox />
     </div>

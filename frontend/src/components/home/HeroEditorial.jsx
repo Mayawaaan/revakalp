@@ -3,6 +3,7 @@ import { motion } from "framer-motion";
 import useStore from "../../store/store";
 import EditorialButton from "../ui/EditorialButton";
 import useReducedMotion from "../motion/useReducedMotion";
+import { STOREFRONT_LEHENGA_ONLY_MODE } from "../../config/storefrontCategories";
 
 const MotionDiv = motion.div;
 const MotionImg = motion.img;
@@ -31,9 +32,15 @@ export default function HeroEditorial() {
   const eyebrow = heroCampaign?.badgeText || "Indore Store";
   const subtitle =
     heroCampaign?.subtitle ||
-    "Sarees, lehengas, Indo-Western, and everyday tees.";
-  const ctaLabel = heroCampaign?.ctaLabel || "Explore Collections";
-  const ctaRoute = heroCampaign?.destinationRoute || "/shop";
+    (STOREFRONT_LEHENGA_ONLY_MODE
+      ? "Bridal and celebration lehengas — available online and at our Indore store."
+      : "Sarees, lehengas, Indo-Western, and everyday tees.");
+  const ctaLabel =
+    heroCampaign?.ctaLabel ||
+    (STOREFRONT_LEHENGA_ONLY_MODE ? "Explore Lehengas" : "Explore Collections");
+  const ctaRoute =
+    heroCampaign?.destinationRoute ||
+    (STOREFRONT_LEHENGA_ONLY_MODE ? "/shop/lehenga/all" : "/shop");
   const desktopImg =
     heroCampaign?.desktopImage || "/campaign/hero-editorial-1600.jpg";
   const mobileImg =
@@ -146,9 +153,11 @@ export default function HeroEditorial() {
               <span>{ctaLabel}</span>
             </EditorialButton>
 
-            <EditorialButton to="/heritage" variant="outlineDark" className="w-full sm:w-auto">
-              <span>Indian Textiles</span>
-            </EditorialButton>
+            {!STOREFRONT_LEHENGA_ONLY_MODE && (
+              <EditorialButton to="/heritage" variant="outlineDark" className="w-full sm:w-auto">
+                <span>Indian Textiles</span>
+              </EditorialButton>
+            )}
           </MotionDiv>
         </div>
       </div>
@@ -236,9 +245,11 @@ export default function HeroEditorial() {
                 <span>{ctaLabel}</span>
               </EditorialButton>
 
-              <EditorialButton to="/heritage" variant="outlineDark">
-                <span>Indian Textiles</span>
-              </EditorialButton>
+              {!STOREFRONT_LEHENGA_ONLY_MODE && (
+                <EditorialButton to="/heritage" variant="outlineDark">
+                  <span>Indian Textiles</span>
+                </EditorialButton>
+              )}
             </MotionDiv>
           </div>
         </div>

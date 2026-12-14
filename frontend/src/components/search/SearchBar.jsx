@@ -4,9 +4,11 @@ import { Search, X, ArrowRight } from "lucide-react";
 import useStore from "../../store/store";
 import {
   ACTIVE_STOREFRONT_CATEGORIES,
+  STOREFRONT_LEHENGA_ONLY_MODE,
   getProductImage,
   getEffectivePrice,
   getAvailableStock,
+  isStorefrontVisibleProduct,
 } from "../../config/storefrontCategories";
 import { HERITAGE_TRADITIONS } from "../../data/heritageTraditions";
 
@@ -30,13 +32,15 @@ export default function SearchBar() {
   }, [showSearch, setShowSearch]);
 
   const matchingProducts = useMemo(() => {
-    const list = (products || []).filter((p) => getAvailableStock(p) > 0);
+    const list = (products || []).filter(
+      (p) => getAvailableStock(p) > 0 && isStorefrontVisibleProduct(p)
+    );
     const q = (search || "").trim().toLowerCase();
     if (!q) return list.slice(0, 6);
 
     return list
       .filter((p) =>
-        [p?.name, p?.category, p?.subCategory, p?.type, p?.print, p?.state]
+        [p?.name, p?.category, p?.subCategory, p?.type, p?.print, p?.color, p?.state]
           .filter(Boolean)
           .some((field) => field.toLowerCase().includes(q))
       )
@@ -44,6 +48,7 @@ export default function SearchBar() {
   }, [products, search]);
 
   const matchingTraditions = useMemo(() => {
+    if (STOREFRONT_LEHENGA_ONLY_MODE) return [];
     const q = (search || "").trim().toLowerCase();
     if (!q) return [];
     return HERITAGE_TRADITIONS.filter((trad) =>
@@ -55,11 +60,13 @@ export default function SearchBar() {
 
   if (!showSearch) return null;
 
+  const shopAllBase = STOREFRONT_LEHENGA_ONLY_MODE ? "/shop/lehenga/all" : "/shop/all/all";
+
   const handleSubmit = (e) => {
     e.preventDefault();
     const q = (search || "").trim();
     setShowSearch(false);
-    navigate(q ? `/shop/all/all?q=${encodeURIComponent(q)}` : "/shop/all/all");
+    navigate(q ? `${shopAllBase}?q=${encodeURIComponent(q)}` : shopAllBase);
   };
 
   return (
@@ -86,7 +93,11 @@ export default function SearchBar() {
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             type="search"
-            placeholder="Search sarees, lehengas, Indo-Western, Maheshwari…"
+            placeholder={
+              STOREFRONT_LEHENGA_ONLY_MODE
+                ? "Search lehengas, colors, fabrics…"
+                : "Search sarees, lehengas, Indo-Western, Maheshwari…"
+            }
             aria-label="Search products and textiles"
             className="flex-1 bg-transparent text-base sm:text-lg font-serif text-[#1A1718] placeholder-[#1A1718]/45 outline-none"
           />
@@ -167,8 +178,8 @@ export default function SearchBar() {
               <Link
                 to={
                   search.trim()
-                    ? `/shop/all/all?q=${encodeURIComponent(search.trim())}`
-                    : "/shop/all/all"
+                    ? `${shopAllBase}?q=${encodeURIComponent(search.trim())}`
+                    : shopAllBase
                 }
                 onClick={() => setShowSearch(false)}
                 className="inline-flex items-center gap-1 text-[11px] uppercase tracking-[0.16em] font-medium text-[#38131E] hover:underline"

@@ -3,7 +3,10 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 import useStore from "../../store/store";
 import ProductItem from "./ProductItem";
 import SectionHeading from "../ui/SectionHeading";
-import { getAvailableStock } from "../../config/storefrontCategories";
+import {
+  getAvailableStock,
+  isStorefrontVisibleProduct,
+} from "../../config/storefrontCategories";
 
 const RelatedProducts = ({ category, subCategory, currentId }) => {
   const products = useStore((state) => state.products);
@@ -13,7 +16,9 @@ const RelatedProducts = ({ category, subCategory, currentId }) => {
     if (!products?.length) return [];
     const inStock = products.filter(
       (item) =>
-        getAvailableStock(item) > 0 && (item._id || item.id) !== currentId
+        getAvailableStock(item) > 0 &&
+        isStorefrontVisibleProduct(item) &&
+        (item._id || item.id) !== currentId
     );
     const strict = inStock.filter(
       (item) =>

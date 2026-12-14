@@ -7,6 +7,7 @@ import PageHero from "../../components/globalComponents/PageHero";
 import LoadingSkeleton from "../../components/ui/LoadingSkeleton";
 import EditorialButton from "../../components/ui/EditorialButton";
 import {
+  STOREFRONT_LEHENGA_ONLY_MODE,
   getCategoryTileArt,
   getSareeTypeTileArt,
   isRedundantAllEntry,
@@ -48,6 +49,7 @@ const SubCategoryPage = () => {
   const { sareeTypes, suitTypes, kurtaTypes, loading, collections } = useStore();
 
   const isDirectRedirect =
+    STOREFRONT_LEHENGA_ONLY_MODE ||
     DIRECT_LIST_ALIASES.has(normalized) ||
     (normalized !== "saree" && normalized !== "suit" && normalized !== "kurta");
 

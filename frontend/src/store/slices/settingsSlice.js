@@ -26,8 +26,7 @@ const defaultSettings = {
   deliveryFee: 50,
   codEnabled: true,
   stripeEnabled: false,
-  razorpayEnabled: false,
-  upiEnabled: false,
+  upiEnabled: true,
   emailNotifications: true,
   admin2FA: false,
   maintenanceMode: false,
@@ -185,5 +184,12 @@ export const createSettingsSlice = (set, get) => ({
       console.error("Failed to update settings:", error);
       throw error;
     }
+  },
+
+  previewAdminUpiQr: async (payload) => {
+    return await apiFetch("/api/admin/settings/preview-upi-qr", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    });
   },
 });

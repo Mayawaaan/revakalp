@@ -34,6 +34,7 @@
     "nodemailer": "^8.0.1",
     "nodemon": "^3.1.11",
     "pdfkit": "^0.17.2",
+    "qrcode": "^1.5.4",
     "razorpay": "^2.9.6",
     "recharts": "^3.6.0",
     "stripe": "^20.1.0",

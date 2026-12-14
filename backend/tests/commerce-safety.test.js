@@ -1,6 +1,5 @@
 import test, { describe } from "node:test";
 import assert from "node:assert/strict";
-import crypto from "node:crypto";
 
 import Product from "../src/models/product.model.js";
 import StockReservation from "../src/models/stockReservation.model.js";
@@ -16,10 +15,7 @@ import {
   releaseExpiredReservations,
   recordPosSaleAtomic,
 } from "../src/services/inventory.service.js";
-import {
-  verifyRazorpaySignature,
-  verifyWebhookSignature,
-} from "../src/controllers/payment.controller.js";
+import { buildDynamicUpiUri } from "../src/controllers/payment.controller.js";
 import {
   ALLOWED_ORDER_TRANSITIONS,
   isValidOrderTransition,
@@ -203,58 +199,68 @@ describe("Server-authoritative pricing & delivery rules", () => {
   });
 });
 
-describe("Razorpay constant-time signature & webhook verification", () => {
-  test("verifies valid checkout HMAC-SHA256 signature and rejects tampered payloads", () => {
-    const secret = "rzp_test_secret_123";
-    const orderId = "order_Revakalp001";
-    const paymentId = "pay_Revakalp999";
-    const validSig = crypto
-      .createHmac("sha256", secret)
-      .update(`${orderId}|${paymentId}`)
-      .digest("hex");
+describe("Dynamic per-order UPI QR URI builder", () => {
+  test("preserves merchant QR metadata, strips static signatures, and enforces exact order amount", () => {
+    const merchantQr =
+      "upi://pay?pa=revakalp@okaxis&pn=Revakalp%20Studio&mc=5691&mode=02&orgid=159002&paytmqr=281005050101&am=100.00&mam=50&tid=STATIC1&sign=STATICSIG";
 
-    assert.equal(
-      verifyRazorpaySignature({ orderId, paymentId, signature: validSig, secret }),
-      true
-    );
-    assert.equal(
-      verifyRazorpaySignature({
-        orderId: "order_Tampered",
-        paymentId,
-        signature: validSig,
-        secret,
-      }),
-      false
-    );
-    assert.equal(
-      verifyRazorpaySignature({
-        orderId,
-        paymentId,
-        signature: validSig.slice(0, -1),
-        secret,
-      }),
-      false
-    );
-    assert.equal(
-      verifyRazorpaySignature({ orderId, paymentId, signature: validSig, secret: "" }),
-      false
-    );
+    const built = buildDynamicUpiUri({
+      merchantUpiUri: merchantQr,
+      merchantUpiId: "revakalp@okaxis",
+      merchantUpiName: "Revakalp Couture",
+      orderNumber: "ORD-2026-991",
+      total: 4299.5,
+    });
+
+    assert.ok(built);
+    assert.equal(built.preservedMerchantQr, true);
+    assert.equal(built.merchantUpiId, "revakalp@okaxis");
+    assert.equal(built.merchantUpiName, "Revakalp Couture");
+
+    const parsed = new URLSearchParams(built.upiUri.split("?")[1]);
+    assert.equal(parsed.get("pa"), "revakalp@okaxis");
+    assert.equal(parsed.get("pn"), "Revakalp Couture");
+    assert.equal(parsed.get("mc"), "5691");
+    assert.equal(parsed.get("paytmqr"), "281005050101");
+    assert.equal(parsed.get("am"), "4299.50");
+    assert.equal(parsed.get("cu"), "INR");
+    assert.equal(parsed.get("tr"), "ORD2026991");
+    assert.equal(parsed.get("tn"), "Order ORD-2026-991");
+    assert.equal(parsed.get("sign"), null);
+    assert.equal(parsed.get("mam"), null);
+    assert.equal(parsed.get("tid"), null);
   });
 
-  test("verifies raw Buffer webhook HMAC-SHA256 and rejects altered Buffer", () => {
-    const secret = "whsec_revakalp_456";
-    const rawBody = Buffer.from(
-      JSON.stringify({ event: "payment.captured", payload: { payment: { entity: { id: "pay_1", amount: 855000 } } } }),
-      "utf8"
-    );
-    const validSig = crypto.createHmac("sha256", secret).update(rawBody).digest("hex");
+  test("falls back to direct VPA when scanned QR URI is empty or differs from edited VPA", () => {
+    const built = buildDynamicUpiUri({
+      merchantUpiUri: "upi://pay?pa=old@ybl&pn=OldStore&mc=5411",
+      merchantUpiId: "newstore@okicici",
+      merchantUpiName: "Revakalp",
+      orderNumber: "ORD-102",
+      total: 1500,
+    });
 
-    assert.equal(verifyWebhookSignature({ rawBody, signature: validSig, secret }), true);
+    assert.ok(built);
+    assert.equal(built.preservedMerchantQr, false);
+    assert.equal(built.merchantUpiId, "newstore@okicici");
 
-    const tamperedBody = Buffer.from(rawBody.toString("utf8").replace("855000", "100"), "utf8");
+    const parsed = new URLSearchParams(built.upiUri.split("?")[1]);
+    assert.equal(parsed.get("pa"), "newstore@okicici");
+    assert.equal(parsed.get("mc"), null);
+    assert.equal(parsed.get("am"), "1500.00");
+    assert.equal(parsed.get("cu"), "INR");
+    assert.equal(parsed.get("tr"), "ORD102");
+  });
+
+  test("returns null when no valid UPI ID or UPI QR URI is configured", () => {
     assert.equal(
-      verifyWebhookSignature({ rawBody: tamperedBody, signature: validSig, secret }),
-      false
+      buildDynamicUpiUri({
+        merchantUpiUri: "",
+        merchantUpiId: "invalid-vpa",
+        orderNumber: "ORD-103",
+        total: 500,
+      }),
+      null
     );
   });
 });

@@ -1,4 +1,4 @@
-import { getAvailableStock } from "../config/storefrontCategories";
+import { getAvailableStock, matchesCategory } from "../config/storefrontCategories";
 import { loadAllHeritageTraditions } from "../utils/heritageMarkdown";
 
 /**
@@ -58,6 +58,7 @@ export function matchTraditionProducts(products = [], tradition) {
     .map((s) => s.toLowerCase());
 
   return products.filter((product) => {
+    if (!matchesCategory(product, "saree")) return false;
     if (getAvailableStock(product) <= 0) return false;
     const hay = [
       product.name,
@@ -78,7 +79,7 @@ export function matchTraditionProducts(products = [], tradition) {
 }
 
 export function findTraditionForProduct(product) {
-  if (!product) return null;
+  if (!product || !matchesCategory(product, "saree")) return null;
   const hay = [
     product.name,
     product.type,

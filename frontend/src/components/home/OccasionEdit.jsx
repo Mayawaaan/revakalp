@@ -6,27 +6,52 @@ import ProductCard from "../ui/ProductCard";
 import EmptyState from "../ui/EmptyState";
 import LoadingSkeleton from "../ui/LoadingSkeleton";
 import EditorialButton from "../ui/EditorialButton";
-import { OCCASION_EDITS, getAvailableStock } from "../../config/storefrontCategories";
+import {
+  OCCASION_EDITS,
+  STOREFRONT_LEHENGA_ONLY_MODE,
+  getAvailableStock,
+  isStorefrontVisibleProduct,
+} from "../../config/storefrontCategories";
 
 export default function OccasionEdit() {
   const { products, loading } = useStore();
-  const [selectedOccasion, setSelectedOccasion] = useState(OCCASION_EDITS[0].id);
+
+  const visibleOccasions = useMemo(() => {
+    if (!STOREFRONT_LEHENGA_ONLY_MODE) return OCCASION_EDITS;
+    return OCCASION_EDITS.filter((o) => o.id === "wedding" || o.id === "festive").map(
+      (o) => ({
+        ...o,
+        route: "/shop/lehenga/all",
+      })
+    );
+  }, []);
+
+  const [selectedOccasion, setSelectedOccasion] = useState(
+    () => visibleOccasions[0]?.id || "wedding"
+  );
   const [expanded, setExpanded] = useState(false);
 
   const activeConfig = useMemo(
-    () => OCCASION_EDITS.find((o) => o.id === selectedOccasion) || OCCASION_EDITS[0],
-    [selectedOccasion]
+    () =>
+      visibleOccasions.find((o) => o.id === selectedOccasion) || visibleOccasions[0],
+    [visibleOccasions, selectedOccasion]
   );
 
   const matchedProducts = useMemo(() => {
-    const inStock = (products || []).filter((p) => getAvailableStock(p) > 0);
-    return inStock.filter((p) => {
+    const inStock = (products || []).filter(
+      (p) => getAvailableStock(p) > 0 && isStorefrontVisibleProduct(p)
+    );
+    const keywordMatches = inStock.filter((p) => {
       const hay = [p.category, p.subCategory, p.type, p.name, p.print, p.description]
         .filter(Boolean)
         .join(" ")
         .toLowerCase();
       return activeConfig.keywords.some((kw) => hay.includes(kw));
     });
+    if (STOREFRONT_LEHENGA_ONLY_MODE && keywordMatches.length === 0) {
+      return inStock;
+    }
+    return keywordMatches;
   }, [products, activeConfig]);
 
   const displayed = expanded ? matchedProducts : matchedProducts.slice(0, 4);
@@ -53,7 +78,7 @@ export default function OccasionEdit() {
               aria-label="Select occasion"
               className="grid grid-cols-2 lg:block lg:divide-y lg:divide-[#38131E]/14 lg:border-y lg:border-[#38131E]/14 gap-2 lg:gap-0"
             >
-              {OCCASION_EDITS.map((occ) => {
+              {visibleOccasions.map((occ) => {
                 const active = occ.id === selectedOccasion;
                 return (
                   <button
@@ -104,8 +129,8 @@ export default function OccasionEdit() {
               <EmptyState
                 title={`No ${activeConfig.label.toLowerCase()} pieces on the rack right now`}
                 description="Take a look at everything else currently available in our Indore store."
-                actionLabel="Browse Everything"
-                actionTo="/shop/all/all"
+                actionLabel={STOREFRONT_LEHENGA_ONLY_MODE ? "Browse Lehengas" : "Browse Everything"}
+                actionTo={STOREFRONT_LEHENGA_ONLY_MODE ? "/shop/lehenga/all" : "/shop/all/all"}
               />
             ) : (
               <>

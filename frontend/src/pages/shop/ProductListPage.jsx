@@ -12,9 +12,11 @@ import EditorialButton from "../../components/ui/EditorialButton";
 import CampaignAdBanner from "../../components/campaigns/CampaignAdBanner";
 import {
   ACTIVE_STOREFRONT_CATEGORIES,
+  STOREFRONT_LEHENGA_ONLY_MODE,
   matchesCategory,
   matchesTypeOrKeyword,
   isEmptyMensCategory,
+  isStorefrontVisibleProduct,
   getEffectivePrice,
   getAvailableStock,
   normalizeSlug,
@@ -91,16 +93,21 @@ const ProductListPage = () => {
     setSearchParams(next, { replace: true });
   };
 
+  const visibleCatalog = useMemo(
+    () => (products || []).filter(isStorefrontVisibleProduct),
+    [products]
+  );
+
   // Base category + type matching (case-insensitive & resilient to schema variations)
   const routeScopedProducts = useMemo(() => {
-    return (products || []).filter((product) => {
+    return visibleCatalog.filter((product) => {
       if (!matchesCategory(product, category)) return false;
       if (!matchesTypeOrKeyword(product, type)) return false;
       return true;
     });
-  }, [products, category, type]);
+  }, [visibleCatalog, category, type]);
 
-  // Dynamic facet values derived strictly from real products
+  // Dynamic facet values derived strictly from real visible products
   const { availableSubCategories, availableStates, availableColors, priceCeiling } =
     useMemo(() => {
       const subs = new Set();
@@ -108,7 +115,7 @@ const ProductListPage = () => {
       const colorMap = new Map();
       let maxP = 0;
 
-      for (const p of products || []) {
+      for (const p of visibleCatalog) {
         if (p?.subCategory) subs.add(p.subCategory.trim());
         if (p?.state) states.add(p.state.trim());
         if (p?.color && p.color.trim()) {
@@ -133,7 +140,7 @@ const ProductListPage = () => {
         ),
         priceCeiling: roundedCeiling,
       };
-    }, [products]);
+    }, [visibleCatalog]);
 
   const filteredProducts = useMemo(() => {
     const q = activeQuery.toLowerCase();
@@ -299,10 +306,17 @@ const ProductListPage = () => {
 
   const normalizedCategorySlug = normalizeSlug(category);
   const isMensEmpty = isEmptyMensCategory(category);
-  const categoryOptions = [
-    { id: "all", label: "All" },
-    ...ACTIVE_STOREFRONT_CATEGORIES.map((c) => ({ id: c.id, label: c.label })),
-  ];
+  const isHiddenCategoryInShowcase =
+    STOREFRONT_LEHENGA_ONLY_MODE &&
+    normalizedCategorySlug !== "all" &&
+    normalizedCategorySlug !== "lehenga" &&
+    normalizedCategorySlug !== "lehengas";
+  const categoryOptions = STOREFRONT_LEHENGA_ONLY_MODE
+    ? [{ id: "lehenga", label: "Lehengas" }]
+    : [
+        { id: "all", label: "All" },
+        ...ACTIVE_STOREFRONT_CATEGORIES.map((c) => ({ id: c.id, label: c.label })),
+      ];
 
   const hasActiveChips =
     Boolean(activeQuery) ||
@@ -319,7 +333,11 @@ const ProductListPage = () => {
     colors: availableColors,
     selectedCategory:
       categoryOptions.find((c) => c.id === normalizedCategorySlug)?.id ||
-      (normalizedCategorySlug === "lehengas" ? "lehenga" : "all"),
+      (normalizedCategorySlug === "lehengas"
+        ? "lehenga"
+        : STOREFRONT_LEHENGA_ONLY_MODE
+        ? "lehenga"
+        : "all"),
     selectedSubCategories,
     selectedStates,
     selectedColors,
@@ -476,21 +494,40 @@ const ProductListPage = () => {
               emptyProps={{
                 title: isMensEmpty
                   ? `Men's ${pageTitle} — Coming Soon`
+                  : isHiddenCategoryInShowcase
+                  ? `${pageTitle} — Coming Soon`
                   : "Nothing matched your filters",
                 description: isMensEmpty
                   ? "Our men's section is currently empty while we prepare new pieces. Explore our active collections in the meantime."
+                  : isHiddenCategoryInShowcase
+                  ? "We are currently showcasing our Lehenga collection while other categories are being curated."
                   : routeScopedProducts.length === 0
                   ? "We don't have any pieces listed in this category right now. Take a look at everything else in store."
                   : "Try clearing a filter or two to see what's available.",
-                actionLabel: isMensEmpty
-                  ? "Explore Collections"
-                  : hasActiveChips
-                  ? "Clear Filters"
-                  : "See Everything In Store",
-                onAction: !isMensEmpty && hasActiveChips ? clearAllFilters : undefined,
-                actionTo: isMensEmpty ? "/shop" : hasActiveChips ? undefined : "/shop/all/all",
+                actionLabel:
+                  isMensEmpty || isHiddenCategoryInShowcase
+                    ? "Explore Lehengas"
+                    : hasActiveChips
+                    ? "Clear Filters"
+                    : "See Everything In Store",
+                onAction:
+                  !isMensEmpty && !isHiddenCategoryInShowcase && hasActiveChips
+                    ? clearAllFilters
+                    : undefined,
+                actionTo:
+                  isMensEmpty || isHiddenCategoryInShowcase
+                    ? "/shop/lehenga/all"
+                    : hasActiveChips
+                    ? undefined
+                    : STOREFRONT_LEHENGA_ONLY_MODE
+                    ? "/shop/lehenga/all"
+                    : "/shop/all/all",
                 secondaryAction:
-                  !isMensEmpty && category !== "all" && hasActiveChips ? (
+                  !isMensEmpty &&
+                  !isHiddenCategoryInShowcase &&
+                  !STOREFRONT_LEHENGA_ONLY_MODE &&
+                  category !== "all" &&
+                  hasActiveChips ? (
                     <EditorialButton to="/shop/all/all" variant="secondary">
                       All Collections
                     </EditorialButton>

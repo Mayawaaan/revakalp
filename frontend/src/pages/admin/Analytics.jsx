@@ -880,7 +880,7 @@ const Analytics = () => {
             <div className="lg:col-span-7 min-w-0">
               <SectionCard
                 title="Payment Method Breakdown"
-                subtitle="Prepaid Razorpay, Cash on Delivery & Boutique POS settlement mix"
+                subtitle="Prepaid UPI QR, Cash on Delivery & Boutique POS settlement mix"
               >
                 {paymentBreakdown.length === 0 ? (
                   <p className="text-xs text-[#1A1718]/65 py-10 text-center">

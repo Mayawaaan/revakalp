@@ -109,7 +109,7 @@ const LegalDisclosures = () => {
           </h2>
           <ul className="list-disc pl-5 space-y-2 text-sm text-[#1A1718]/80 leading-relaxed">
             <li>All traffic runs over HTTPS/TLS with strict transport and framing protections.</li>
-            <li>Card, netbanking, and UPI payments execute through PCI-DSS compliant Razorpay checkout with constant-time HMAC signature and webhook verification; card numbers are never stored by Revakalp.</li>
+            <li>Online payments use per-order dynamic NPCI UPI QR codes directly to our verified merchant UPI account; Revakalp never asks for or stores UPI PINs, bank passwords, or card numbers.</li>
             <li>Passwords are hashed with bcrypt, refresh tokens rotate in httpOnly cookies, and authentication/checkout endpoints enforce rate limits.</li>
             <li>
               To report a security vulnerability responsibly, email{" "}

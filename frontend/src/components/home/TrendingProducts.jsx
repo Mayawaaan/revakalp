@@ -7,7 +7,12 @@ import ProductCard from "../ui/ProductCard";
 import EmptyState from "../ui/EmptyState";
 import LoadingSkeleton from "../ui/LoadingSkeleton";
 import EditorialButton from "../ui/EditorialButton";
-import { matchesCategory, getAvailableStock } from "../../config/storefrontCategories";
+import {
+  STOREFRONT_LEHENGA_ONLY_MODE,
+  matchesCategory,
+  getAvailableStock,
+  isStorefrontVisibleProduct,
+} from "../../config/storefrontCategories";
 
 const TABS = [
   { id: "all", label: "All" },
@@ -19,12 +24,16 @@ const TABS = [
 
 export default function TrendingProducts() {
   const { products, loading, error, fetchProducts } = useStore();
-  const [activeTab, setActiveTab] = useState("all");
+  const [activeTab, setActiveTab] = useState(
+    STOREFRONT_LEHENGA_ONLY_MODE ? "lehenga" : "all"
+  );
   const [scrollProgress, setScrollProgress] = useState(0);
   const railRef = useRef(null);
 
   const inStockProducts = useMemo(() => {
-    const list = (products || []).filter((p) => getAvailableStock(p) > 0);
+    const list = (products || []).filter(
+      (p) => getAvailableStock(p) > 0 && isStorefrontVisibleProduct(p)
+    );
     return [...list].sort((a, b) => {
       if (Boolean(a.bestseller) !== Boolean(b.bestseller)) {
         return a.bestseller ? -1 : 1;
@@ -87,40 +96,43 @@ export default function TrendingProducts() {
             </div>
 
             <Link
-              to="/shop/all/all"
+              to={STOREFRONT_LEHENGA_ONLY_MODE ? "/shop/lehenga/all" : "/shop/all/all"}
               className="inline-flex items-center gap-2 text-[11px] uppercase tracking-[0.2em] font-semibold text-[#38131E] border-b border-[#D4AF63] pb-1"
             >
-              Shop all <ArrowRight className="w-3.5 h-3.5" />
+              {STOREFRONT_LEHENGA_ONLY_MODE ? "Shop Lehengas" : "Shop all"}{" "}
+              <ArrowRight className="w-3.5 h-3.5" />
             </Link>
           </div>
         </div>
 
         {/* Category Filter Tabs */}
-        <div
-          role="tablist"
-          aria-label="Filter trending products by category"
-          className="flex flex-nowrap sm:flex-wrap overflow-x-auto scrollbar-hide -mx-4 px-4 sm:mx-0 sm:px-0 pb-1 gap-2 mb-7 sm:mb-10"
-        >
-          {TABS.map((tab) => {
-            const active = activeTab === tab.id;
-            return (
-              <button
-                key={tab.id}
-                role="tab"
-                type="button"
-                aria-selected={active}
-                onClick={() => {
-                  setActiveTab(tab.id);
-                  setScrollProgress(0);
-                  if (railRef.current) railRef.current.scrollLeft = 0;
-                }}
-                className={`rk-chip shrink-0 ${active ? "rk-chip-active" : ""}`}
-              >
-                {tab.label}
-              </button>
-            );
-          })}
-        </div>
+        {!STOREFRONT_LEHENGA_ONLY_MODE && (
+          <div
+            role="tablist"
+            aria-label="Filter trending products by category"
+            className="flex flex-nowrap sm:flex-wrap overflow-x-auto scrollbar-hide -mx-4 px-4 sm:mx-0 sm:px-0 pb-1 gap-2 mb-7 sm:mb-10"
+          >
+            {TABS.map((tab) => {
+              const active = activeTab === tab.id;
+              return (
+                <button
+                  key={tab.id}
+                  role="tab"
+                  type="button"
+                  aria-selected={active}
+                  onClick={() => {
+                    setActiveTab(tab.id);
+                    setScrollProgress(0);
+                    if (railRef.current) railRef.current.scrollLeft = 0;
+                  }}
+                  className={`rk-chip shrink-0 ${active ? "rk-chip-active" : ""}`}
+                >
+                  {tab.label}
+                </button>
+              );
+            })}
+          </div>
+        )}
 
         {error && !loading && inStockProducts.length === 0 ? (
           <div className="rk-surface-card p-10 text-center max-w-xl mx-auto">

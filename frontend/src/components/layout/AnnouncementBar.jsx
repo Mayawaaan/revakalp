@@ -2,6 +2,7 @@ import React, { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { Copy, Check } from "lucide-react";
 import useStore from "../../store/store";
+import { STOREFRONT_LEHENGA_ONLY_MODE } from "../../config/storefrontCategories";
 
 export default function AnnouncementBar() {
   const activeCampaigns = useStore((s) => s.activeCampaigns);
@@ -84,10 +85,14 @@ export default function AnnouncementBar() {
           Weaving Life Into Time <span className="text-[#D4AF63] mx-2">·</span> Indore
         </p>
         <div className="hidden sm:flex items-center gap-5 text-[#F1D889]/90 shrink-0">
-          <Link to="/heritage" className="hover:text-[#F7F1E5] transition-colors">
-            Indian Textiles
-          </Link>
-          <span className="text-[#D4AF63]/35">|</span>
+          {!STOREFRONT_LEHENGA_ONLY_MODE && (
+            <>
+              <Link to="/heritage" className="hover:text-[#F7F1E5] transition-colors">
+                Indian Textiles
+              </Link>
+              <span className="text-[#D4AF63]/35">|</span>
+            </>
+          )}
           <Link to="/about" className="hover:text-[#F7F1E5] transition-colors">
             Visit Our Store
           </Link>
