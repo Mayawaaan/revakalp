@@ -3,6 +3,7 @@ import { useLocation } from "react-router-dom";
 import { X, ArrowRight, Copy, Check } from "lucide-react";
 import useStore from "../../store/store";
 import EditorialButton from "../ui/EditorialButton";
+import { IS_PRERENDER_CAPTURE } from "../../utils/prerender";
 
 export default function PromoPopupAd() {
   const { pathname } = useLocation();
@@ -68,7 +69,7 @@ export default function PromoPopupAd() {
     return () => document.removeEventListener("keydown", onEsc);
   });
 
-  if (!visible || !popup || isAdminOrAuth) return null;
+  if (!visible || !popup || isAdminOrAuth || IS_PRERENDER_CAPTURE) return null;
 
   const handleCopy = () => {
     if (!popup.couponCode) return;

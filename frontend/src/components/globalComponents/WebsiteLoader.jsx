@@ -3,6 +3,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import useStore from "../../store/store";
 import BrandMark from "../brand/BrandMark";
 import useReducedMotion from "../motion/useReducedMotion";
+import { IS_PRERENDER_CAPTURE, isPrerenderedVisit } from "../../utils/prerender";
 
 const MotionDiv = motion.div;
 const MotionP = motion.p;
@@ -22,9 +23,11 @@ const WebsiteLoader = () => {
   const isAdminPath =
     typeof window !== "undefined" &&
     window.location.pathname.startsWith("/admin");
+  // Pre-rendered pages are already on screen, so the curtain would only hide content
+  const skipCurtain = isAdminPath || IS_PRERENDER_CAPTURE || isPrerenderedVisit();
 
   const [dismissed, setDismissed] = useState(
-    () => siteLoaded || reducedMotion || isAdminPath
+    () => siteLoaded || reducedMotion || skipCurtain
   );
 
   const hydratedRef = useRef(settingsHydrated);
@@ -38,7 +41,7 @@ const WebsiteLoader = () => {
   }, [settingsHydrated]);
 
   useEffect(() => {
-    if (siteLoaded || reducedMotion || isAdminPath) {
+    if (siteLoaded || reducedMotion || skipCurtain) {
       setSiteLoaded(true);
       setDismissed(true);
       return undefined;
@@ -92,7 +95,7 @@ const WebsiteLoader = () => {
         window.removeEventListener("load", onWindowLoad);
       }
     };
-  }, [siteLoaded, reducedMotion, isAdminPath, setSiteLoaded]);
+  }, [siteLoaded, reducedMotion, skipCurtain, setSiteLoaded]);
 
   return (
     <AnimatePresence>

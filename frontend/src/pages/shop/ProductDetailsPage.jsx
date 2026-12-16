@@ -20,6 +20,12 @@ import EmptyState from "../../components/ui/EmptyState";
 import RelatedProducts from "../../components/products/RelatedProducts";
 import Reviews from "../../components/reviews/Reviews";
 import { buildBreadcrumbSchema, buildProductSchema, useSeoMeta } from "../../utils/seo";
+import {
+  PRODUCT_HERO_IMAGE,
+  THUMB_IMAGE_WIDTHS,
+  cloudinaryUrl,
+  responsiveImageProps,
+} from "../../utils/image";
 import { trackEvent } from "../../utils/analytics";
 import { getEffectivePrice, matchesCategory } from "../../config/storefrontCategories";
 import { findTraditionForProduct } from "../../data/heritageTraditions";
@@ -412,8 +418,14 @@ const ProductDetailsPage = () => {
                       }`}
                     >
                       <img
-                        src={img}
+                        {...responsiveImageProps(img, {
+                          widths: THUMB_IMAGE_WIDTHS,
+                          sizes: "96px",
+                          fallbackWidth: 160,
+                        })}
                         alt={`${name} view ${i + 1}`}
+                        loading="lazy"
+                        decoding="async"
                         className="w-full h-full object-cover"
                       />
                     </button>
@@ -482,8 +494,10 @@ const ProductDetailsPage = () => {
               >
                 {activeImage && (
                   <img
-                    src={activeImage}
+                    {...responsiveImageProps(activeImage, PRODUCT_HERO_IMAGE)}
                     alt={name}
+                    fetchPriority="high"
+                    decoding="async"
                     style={{
                       transformOrigin: `${zoomOrigin.x}% ${zoomOrigin.y}%`,
                     }}
@@ -627,8 +641,9 @@ const ProductDetailsPage = () => {
                             />
                           ) : thumb ? (
                             <img
-                              src={thumb}
+                              src={cloudinaryUrl(thumb, 48)}
                               alt=""
+                              loading="lazy"
                               aria-hidden="true"
                               className="w-4 h-4 rounded-full object-cover border border-[#38131E]/25 shrink-0"
                             />
@@ -909,7 +924,10 @@ const ProductDetailsPage = () => {
           )}
 
           <img
-            src={activeImage}
+            {...responsiveImageProps(activeImage, {
+              sizes: "92vw",
+              fallbackWidth: 1440,
+            })}
             alt={`${name} enlarged view`}
             className="max-h-[88vh] max-w-[92vw] object-contain rounded-[2px] shadow-2xl"
           />

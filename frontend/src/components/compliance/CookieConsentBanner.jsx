@@ -2,6 +2,7 @@ import React, { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { X } from "lucide-react";
 import { getConsentState, setConsentState } from "../../utils/analytics";
+import { IS_PRERENDER_CAPTURE } from "../../utils/prerender";
 
 export default function CookieConsentBanner() {
   const [visible, setVisible] = useState(false);
@@ -28,7 +29,8 @@ export default function CookieConsentBanner() {
       window.removeEventListener("rk-open-cookie-settings", handleOpenSettings);
   }, []);
 
-  if (!visible) return null;
+  // Never bake the consent banner into pre-rendered HTML
+  if (!visible || IS_PRERENDER_CAPTURE) return null;
 
   const saveAndClose = (analytics) => {
     setConsentState({ analytics });

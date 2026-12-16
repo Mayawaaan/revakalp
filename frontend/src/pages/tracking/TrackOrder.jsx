@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 import useStore from "../../store/store";
 import EditorialButton from "../../components/ui/EditorialButton";
+import { cloudinaryUrl } from "../../utils/image";
 
 const STATUS_FLOW = [
   "Processing",
@@ -215,7 +216,7 @@ const TrackOrder = () => {
             {(order.items || []).map((item, i) => (
               <div key={i} className="flex items-center gap-3.5 sm:gap-4 py-4">
                 <img
-                  src={Array.isArray(item.image) ? item.image[0] : item.image}
+                  src={cloudinaryUrl(Array.isArray(item.image) ? item.image[0] : item.image, 160)}
                   className="w-16 h-20 rounded-[2px] object-cover shrink-0 border border-[#38131E]/12"
                   alt={item.name}
                 />

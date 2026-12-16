@@ -5,8 +5,10 @@ import App from "./App.jsx";
 import { BrowserRouter } from "react-router-dom";
 import { ThemeProvider } from "./context/ThemeContext";
 import reportWebVitals from "./reportWebVitals";
+import { prepareMountNode } from "./utils/prerender";
 
-createRoot(document.getElementById("root")).render(
+// Pre-rendered pages keep their static markup visible while the app mounts beside it
+createRoot(prepareMountNode(document.getElementById("root"))).render(
   <StrictMode>
     <ThemeProvider>
       <BrowserRouter>

@@ -75,7 +75,7 @@ const ManageGrievances = lazy(() => import("./pages/admin/ManageGrievances"));
 import useStore from "./store/store";
 
 const RouteFallback = () => (
-  <div className="min-h-[60vh] flex items-center justify-center bg-[#F7F1E5] text-[#38131E] text-sm tracking-[0.2em] uppercase">
+  <div data-route-fallback className="min-h-[60vh] flex items-center justify-center bg-[#F7F1E5] text-[#38131E] text-sm tracking-[0.2em] uppercase">
     Loading…
   </div>
 );

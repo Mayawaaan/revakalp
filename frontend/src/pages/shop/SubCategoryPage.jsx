@@ -101,7 +101,7 @@ const SubCategoryPage = () => {
     canonicalPath: `/shop/${normalized}`,
     ogImage:
       normalized === "saree"
-        ? "/saree-tiles/all-sarees.png"
+        ? "/saree-tiles/all-sarees.webp"
         : getCategoryTileArt(normalized),
     jsonLd: isDirectRedirect ? null : pageJsonLd,
   });
@@ -152,7 +152,7 @@ const SubCategoryPage = () => {
               <img
                 src={
                   normalized === "saree"
-                    ? "/saree-tiles/all-sarees.png"
+                    ? "/saree-tiles/all-sarees.webp"
                     : getCategoryTileArt(normalized)
                 }
                 alt={`All ${pluralLabel}`}

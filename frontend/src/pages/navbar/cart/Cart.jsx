@@ -5,6 +5,7 @@ import useStore from "../../../store/store";
 import CartTotal from "../../../components/cart/CartTotal";
 import PageHero from "../../../components/globalComponents/PageHero";
 import EditorialButton from "../../../components/ui/EditorialButton";
+import { cloudinaryUrl } from "../../../utils/image";
 
 const Cart = () => {
   const {
@@ -101,7 +102,7 @@ const Cart = () => {
                           {image && (
                             <Link to={`/product/${item._id}`} className="shrink-0">
                               <img
-                                src={image}
+                                src={cloudinaryUrl(image, 200)}
                                 alt={item.name || "Product"}
                                 className="w-20 h-24 sm:w-20 sm:h-24 object-cover rounded-[2px] border border-[#38131E]/12"
                               />

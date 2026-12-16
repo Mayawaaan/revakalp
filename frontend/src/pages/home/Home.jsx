@@ -1,13 +1,10 @@
-import React, { useMemo, useRef } from "react";
+import React, { Suspense, lazy, useMemo, useRef } from "react";
 import Landing from "../../components/homepage/Landing";
 import OurPolicy from "../../components/homepage/OurPolicy";
 import CategoryExpressions from "../../components/home/CategoryExpressions";
 import CampaignAdBanner from "../../components/campaigns/CampaignAdBanner";
 import TrendingProducts from "../../components/home/TrendingProducts";
-import IndoWesternFeature from "../../components/home/IndoWesternFeature";
-import TextileExperience from "../../components/home/TextileExperience";
 import OccasionEdit from "../../components/home/OccasionEdit";
-import PrintedTeesFeature from "../../components/home/PrintedTeesFeature";
 import StoreStory from "../../components/home/StoreStory";
 import NewsletterBox from "../../components/homepage/NewsletterBox";
 import useReducedMotion from "../../components/motion/useReducedMotion";
@@ -20,6 +17,12 @@ import {
   buildWebSiteSchema,
   useSeoMeta,
 } from "../../utils/seo";
+
+// Full-catalog-only sections are split out of the main bundle; TextileExperience
+// alone brings the heritage dossiers, India map paths and its GSAP map animation.
+const IndoWesternFeature = lazy(() => import("../../components/home/IndoWesternFeature"));
+const TextileExperience = lazy(() => import("../../components/home/TextileExperience"));
+const PrintedTeesFeature = lazy(() => import("../../components/home/PrintedTeesFeature"));
 
 const Home = () => {
   const homeRef = useRef(null);
@@ -49,10 +52,18 @@ const Home = () => {
       <CategoryExpressions />
       <CampaignAdBanner slot="promo_banner" />
       <TrendingProducts />
-      {!STOREFRONT_LEHENGA_ONLY_MODE && <IndoWesternFeature />}
-      {!STOREFRONT_LEHENGA_ONLY_MODE && <TextileExperience />}
+      {!STOREFRONT_LEHENGA_ONLY_MODE && (
+        <Suspense fallback={null}>
+          <IndoWesternFeature />
+          <TextileExperience />
+        </Suspense>
+      )}
       <OccasionEdit />
-      {!STOREFRONT_LEHENGA_ONLY_MODE && <PrintedTeesFeature />}
+      {!STOREFRONT_LEHENGA_ONLY_MODE && (
+        <Suspense fallback={null}>
+          <PrintedTeesFeature />
+        </Suspense>
+      )}
       <StoreStory />
       <NewsletterBox />
     </div>

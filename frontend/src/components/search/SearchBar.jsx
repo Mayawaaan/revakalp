@@ -10,13 +10,17 @@ import {
   getAvailableStock,
   isStorefrontVisibleProduct,
 } from "../../config/storefrontCategories";
-import { HERITAGE_TRADITIONS } from "../../data/heritageTraditions";
+import useHeritageTraditions from "../../hooks/useHeritageTraditions";
+import { cloudinaryUrl } from "../../utils/image";
 
 export default function SearchBar() {
   const { search, setSearch, showSearch, setShowSearch, products, currency } =
     useStore();
   const inputRef = useRef(null);
   const navigate = useNavigate();
+  const { traditions: HERITAGE_TRADITIONS } = useHeritageTraditions(
+    showSearch && !STOREFRONT_LEHENGA_ONLY_MODE
+  );
 
   useEffect(() => {
     if (!showSearch) return undefined;
@@ -56,7 +60,7 @@ export default function SearchBar() {
         val.toLowerCase().includes(q)
       )
     );
-  }, [search]);
+  }, [search, HERITAGE_TRADITIONS]);
 
   if (!showSearch) return null;
 
@@ -203,8 +207,9 @@ export default function SearchBar() {
                     >
                       {img ? (
                         <img
-                          src={img}
+                          src={cloudinaryUrl(img, 160)}
                           alt={product.name}
+                          loading="lazy"
                           className="w-14 h-16 object-cover rounded-[2px] shrink-0 bg-[#EFE6D5]"
                         />
                       ) : (

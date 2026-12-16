@@ -56,6 +56,12 @@
         try {
           var cachedS = localStorage.getItem("rk-theme-scheme");
           var cachedM = localStorage.getItem("rk-theme-mode");
+          // First visit: use the store theme baked in at build time (scripts/build-seo.mjs)
+          // so pre-rendered pages show immediately instead of waiting for /api/settings
+          if (!cachedS || validS.indexOf(cachedS) === -1) {
+            cachedS = root.getAttribute("data-theme-default");
+            cachedM = root.getAttribute("data-mode-default");
+          }
           if (cachedS && validS.indexOf(cachedS) !== -1) {
             root.dataset.theme = cachedS;
             root.dataset.mode = cachedM === "dark" ? "dark" : "light";
@@ -143,6 +149,7 @@
     <!-- Preconnect to Render API & Official Brand Typography -->
     <link rel="dns-prefetch" href="https://revakalp-2461.onrender.com" />
     <link rel="preconnect" href="https://revakalp-2461.onrender.com" crossorigin />
+    <link rel="preconnect" href="https://res.cloudinary.com" crossorigin />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link

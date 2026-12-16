@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "vite build && node scripts/build-seo.mjs",
+    "build": "vite build && node scripts/build-seo.mjs && node scripts/prerender.mjs",
     "lint": "eslint .",
     "preview": "vite preview"
   },
@@ -40,6 +40,7 @@
     "eslint-plugin-react-refresh": "^0.4.20",
     "globals": "^16.3.0",
     "postcss": "^8.5.6",
+    "puppeteer-core": "^24.43.1",
     "stylelint-config-tailwindcss": "^1.0.1",
     "vite": "^7.1.2"
   }

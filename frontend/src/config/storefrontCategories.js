@@ -12,7 +12,7 @@ export const STOREFRONT_CATEGORIES = [
     route: "/shop/saree",
     allRoute: "/shop/saree/all",
     aliases: ["saree", "sarees"],
-    fallbackArt: "/category-tiles/sarees.png",
+    fallbackArt: "/category-tiles/sarees.webp",
     section: "featured",
     emptySection: false,
   },
@@ -23,7 +23,7 @@ export const STOREFRONT_CATEGORIES = [
     route: "/shop/lehenga/all",
     allRoute: "/shop/lehenga/all",
     aliases: ["lehenga", "lehengas", "lengha", "lenghas", "bridal lehenga"],
-    fallbackArt: "/category-tiles/lehengas.png",
+    fallbackArt: "/category-tiles/lehengas.webp",
     section: "featured",
     emptySection: false,
   },
@@ -43,7 +43,7 @@ export const STOREFRONT_CATEGORIES = [
       "cape set",
       "co-ord",
     ],
-    fallbackArt: "/category-tiles/indo-western.png",
+    fallbackArt: "/category-tiles/indo-western.webp",
     section: "featured",
     emptySection: false,
   },
@@ -65,7 +65,7 @@ export const STOREFRONT_CATEGORIES = [
       "mens tee",
       "mens tees",
     ],
-    fallbackArt: "/category-tiles/printed-t-shirts.png",
+    fallbackArt: "/category-tiles/printed-t-shirts.webp",
     section: "men",
     emptySection: false,
   },
@@ -76,7 +76,7 @@ export const STOREFRONT_CATEGORIES = [
     route: "/shop/suit/all",
     allRoute: "/shop/suit/all",
     aliases: ["suit", "suits", "mens suit", "men suit"],
-    fallbackArt: "/category-tiles/mens-suits.png",
+    fallbackArt: "/category-tiles/mens-suits.webp",
     section: "men",
     emptySection: true,
   },
@@ -87,7 +87,7 @@ export const STOREFRONT_CATEGORIES = [
     route: "/shop/kurta/all",
     allRoute: "/shop/kurta/all",
     aliases: ["kurta", "kurtas", "kurta pajama", "kurta-pajama"],
-    fallbackArt: "/category-tiles/kurta-pajamas.png",
+    fallbackArt: "/category-tiles/kurta-pajamas.webp",
     section: "men",
     emptySection: true,
   },
@@ -98,7 +98,7 @@ export const STOREFRONT_CATEGORIES = [
     route: "/shop/jodhpuri/all",
     allRoute: "/shop/jodhpuri/all",
     aliases: ["jodhpuri", "bandhgala"],
-    fallbackArt: "/category-tiles/jodhpuri.png",
+    fallbackArt: "/category-tiles/jodhpuri.webp",
     section: "men",
     emptySection: true,
   },
@@ -366,32 +366,32 @@ export const getEffectivePrice = (product) => {
 };
 
 const CATEGORY_TILE_MAP = {
-  saree: "/category-tiles/sarees.png",
-  sarees: "/category-tiles/sarees.png",
-  lehenga: "/category-tiles/lehengas.png",
-  lehengas: "/category-tiles/lehengas.png",
-  "indo-western": "/category-tiles/indo-western.png",
-  indowestern: "/category-tiles/indo-western.png",
-  "printed-tees": "/category-tiles/printed-t-shirts.png",
-  "printed-t-shirts": "/category-tiles/printed-t-shirts.png",
-  "printed-tee": "/category-tiles/printed-t-shirts.png",
-  tee: "/category-tiles/printed-t-shirts.png",
-  tees: "/category-tiles/printed-t-shirts.png",
-  tshirt: "/category-tiles/printed-t-shirts.png",
-  "t-shirt": "/category-tiles/printed-t-shirts.png",
-  "t-shirts": "/category-tiles/printed-t-shirts.png",
-  suit: "/category-tiles/mens-suits.png",
-  suits: "/category-tiles/mens-suits.png",
-  "mens-suit": "/category-tiles/mens-suits.png",
-  "mens-suits": "/category-tiles/mens-suits.png",
-  kurta: "/category-tiles/kurta-pajamas.png",
-  kurtas: "/category-tiles/kurta-pajamas.png",
-  "kurta-pajama": "/category-tiles/kurta-pajamas.png",
-  "kurta-pajamas": "/category-tiles/kurta-pajamas.png",
-  jodhpuri: "/category-tiles/jodhpuri.png",
-  bandhgala: "/category-tiles/jodhpuri.png",
-  jewelry: "/category-tiles/jewelry.png",
-  jewellery: "/category-tiles/jewelry.png",
+  saree: "/category-tiles/sarees.webp",
+  sarees: "/category-tiles/sarees.webp",
+  lehenga: "/category-tiles/lehengas.webp",
+  lehengas: "/category-tiles/lehengas.webp",
+  "indo-western": "/category-tiles/indo-western.webp",
+  indowestern: "/category-tiles/indo-western.webp",
+  "printed-tees": "/category-tiles/printed-t-shirts.webp",
+  "printed-t-shirts": "/category-tiles/printed-t-shirts.webp",
+  "printed-tee": "/category-tiles/printed-t-shirts.webp",
+  tee: "/category-tiles/printed-t-shirts.webp",
+  tees: "/category-tiles/printed-t-shirts.webp",
+  tshirt: "/category-tiles/printed-t-shirts.webp",
+  "t-shirt": "/category-tiles/printed-t-shirts.webp",
+  "t-shirts": "/category-tiles/printed-t-shirts.webp",
+  suit: "/category-tiles/mens-suits.webp",
+  suits: "/category-tiles/mens-suits.webp",
+  "mens-suit": "/category-tiles/mens-suits.webp",
+  "mens-suits": "/category-tiles/mens-suits.webp",
+  kurta: "/category-tiles/kurta-pajamas.webp",
+  kurtas: "/category-tiles/kurta-pajamas.webp",
+  "kurta-pajama": "/category-tiles/kurta-pajamas.webp",
+  "kurta-pajamas": "/category-tiles/kurta-pajamas.webp",
+  jodhpuri: "/category-tiles/jodhpuri.webp",
+  bandhgala: "/category-tiles/jodhpuri.webp",
+  jewelry: "/category-tiles/jewelry.webp",
+  jewellery: "/category-tiles/jewelry.webp",
 };
 
 export const getCategoryTileArt = (idOrName = "", fallback = "") => {
@@ -400,19 +400,19 @@ export const getCategoryTileArt = (idOrName = "", fallback = "") => {
   for (const [key, art] of Object.entries(CATEGORY_TILE_MAP)) {
     if (slug.includes(key)) return art;
   }
-  return fallback || "/category-tiles/sarees.png";
+  return fallback || "/category-tiles/sarees.webp";
 };
 
 export const getSareeTypeTileArt = (slugOrName = "", fallback = "") => {
   const slug = normalizeSlug(slugOrName);
   if (!slug || slug === "all" || slug.includes("all-saree")) {
-    return "/saree-tiles/all-sarees.png";
+    return "/saree-tiles/all-sarees.webp";
   }
   if (slug.includes("banarasi")) {
-    return "/saree-tiles/banarasi-sarees.png";
+    return "/saree-tiles/banarasi-sarees.webp";
   }
   if (slug.includes("pashmina")) {
-    return "/saree-tiles/pashmina-sarees.png";
+    return "/saree-tiles/pashmina-sarees.webp";
   }
-  return fallback || "/saree-tiles/all-sarees.png";
+  return fallback || "/saree-tiles/all-sarees.webp";
 };

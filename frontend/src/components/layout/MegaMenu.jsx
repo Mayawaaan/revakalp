@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import { ArrowRight } from "lucide-react";
 import { AnimatePresence, motion } from "framer-motion";
 import useReducedMotion from "../motion/useReducedMotion";
-import { FEATURED_HERITAGE_TRADITIONS } from "../../data/heritageTraditions";
+import useHeritageTraditions from "../../hooks/useHeritageTraditions";
 import { isRedundantAllEntry } from "../../config/storefrontCategories";
 
 const MotionDiv = motion.div;
@@ -15,6 +15,7 @@ export default function MegaMenu({
   onClose,
 }) {
   const reducedMotion = useReducedMotion();
+  const { featured: FEATURED_HERITAGE_TRADITIONS } = useHeritageTraditions(Boolean(activeMenu));
   const visibleSareeTypes = (sareeTypes || []).filter(
     (t) => !isRedundantAllEntry(t, "saree")
   );
@@ -112,7 +113,7 @@ export default function MegaMenu({
                     className="group block relative aspect-[9/16] max-h-72 mx-auto overflow-hidden rounded-[2px] bg-[#2B0E17] border border-[#D4AF63]/40"
                   >
                     <img
-                      src="/category-tiles/sarees.png"
+                      src="/category-tiles/sarees.webp"
                       alt="Revakalp Sarees collection"
                       className="w-full h-full object-contain transition-transform duration-700 group-hover:scale-[1.02]"
                     />

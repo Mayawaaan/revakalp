@@ -37,6 +37,15 @@
       "owner": "site owner",
       "outcome": "D1+D2 decided; Phase 1 done locally; release, A2, Phase 2 B3/B4 and Phase 3 open",
       "sha256": "1d45d3acee66c57ad70bed25f821ed9fd835f9df90a8d6a55d1dc0a83d94b0c5"
+    },
+    {
+      "id": "perf",
+      "path": "performance-optimization.md",
+      "title": "Performance optimization and full pre-rendering",
+      "status": "completed",
+      "owner": "seo router",
+      "outcome": "Images about 30x lighter, main JS down 21 percent, all 120 pages fully pre-rendered",
+      "sha256": "27baa0d1f1f69b034d088fdb799cbad689c7aa725bf187a21a27c959e4b72e92"
     }
   ]
 }

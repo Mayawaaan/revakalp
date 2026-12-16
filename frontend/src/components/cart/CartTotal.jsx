@@ -1,6 +1,7 @@
 import React from "react";
 import { AlertCircle } from "lucide-react";
 import useStore from "../../store/store";
+import { cloudinaryUrl } from "../../utils/image";
 
 const CartTotal = ({ productError, city }) => {
   const {
@@ -57,7 +58,7 @@ const CartTotal = ({ productError, city }) => {
                 <div className="flex items-center gap-3 min-w-0">
                   {img && (
                     <img
-                      src={img}
+                      src={cloudinaryUrl(img, 120)}
                       alt={item.name}
                       className="w-12 h-14 object-cover rounded-lg shrink-0"
                     />

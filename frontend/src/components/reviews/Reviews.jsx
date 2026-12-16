@@ -5,6 +5,7 @@ import useStore from "../../store/store";
 import axios from "../../utils/axiosInstance";
 import SentimentBar from "./SentimentBar";
 import EditorialButton from "../ui/EditorialButton";
+import { cloudinaryUrl } from "../../utils/image";
 
 const TONE_LABELS = {
   positive: "Positive",
@@ -207,8 +208,9 @@ const Reviews = ({ productId }) => {
                 <div className="flex items-start gap-4">
                   {avatar ? (
                     <img
-                      src={avatar}
+                      src={cloudinaryUrl(avatar, 80)}
                       alt={reviewerName}
+                      loading="lazy"
                       className="w-10 h-10 rounded-full object-cover shrink-0 border border-[#D4AF63]/40"
                     />
                   ) : (

@@ -92,13 +92,14 @@ const vite = await createServer({
   optimizeDeps: { noDiscovery: true, include: [] },
 });
 
-let copy, cats, heritage, seo, faqData;
+let copy, cats, heritage, seo, faqData, img;
 try {
   copy = await vite.ssrLoadModule("/src/config/seoCopy.js");
   cats = await vite.ssrLoadModule("/src/config/storefrontCategories.js");
   heritage = await vite.ssrLoadModule("/src/data/heritageTraditions.js");
   seo = await vite.ssrLoadModule("/src/utils/seo.js");
   faqData = await vite.ssrLoadModule("/src/data/faqs.js");
+  img = await vite.ssrLoadModule("/src/utils/image.js");
 } finally {
   await vite.close();
 }
@@ -109,6 +110,22 @@ const TRADITIONS = heritage.HERITAGE_TRADITIONS;
 const abs = (p) => seo.resolveAbsoluteUrl(ORIGIN, p);
 
 const apiBase = resolveApiBase();
+
+// Current store theme, baked into <html> so first-time visitors see pre-rendered
+// pages immediately (index.html's boot script uses it until /api/settings answers).
+async function fetchThemeDefaults() {
+  try {
+    const res = await fetch(`${apiBase}/api/settings`, { signal: AbortSignal.timeout(60_000) });
+    if (!res.ok) return null;
+    const data = await res.json();
+    if (!/^[a-z-]+$/.test(String(data?.themeScheme || ""))) return null;
+    return { scheme: data.themeScheme, mode: data.themeMode === "dark" ? "dark" : "light" };
+  } catch {
+    return null;
+  }
+}
+const themeDefaults = await fetchThemeDefaults();
+if (!themeDefaults) console.warn("[build-seo] could not read store theme; first visits will wait for /api/settings.");
 const products = (await fetchProducts(apiBase)).filter(
   (p) => p && p.status !== "draft" && cats.isStorefrontVisibleProduct(p)
 );
@@ -133,6 +150,20 @@ const FOOTER_LINKS = [
 
 const linkList = (links) =>
   `<ul>${links.map(([href, label]) => `<li><a href="${esc(href)}">${esc(label)}</a></li>`).join("")}</ul>`;
+
+function imgTag(url, alt, opts) {
+  const r = img.responsiveImageProps(url, opts);
+  return `<img src="${esc(r.src)}"${r.srcSet ? ` srcset="${esc(r.srcSet)}" sizes="${esc(r.sizes)}"` : ""} alt="${esc(alt)}" fetchpriority="high">`;
+}
+
+// Same URL set the React product page requests, so the preload is reused rather than duplicated.
+function imagePreload(url) {
+  if (!url) return "";
+  const r = img.responsiveImageProps(abs(url), img.PRODUCT_HERO_IMAGE);
+  return `<link rel="preload" as="image" href="${esc(r.src)}"${
+    r.srcSet ? ` imagesrcset="${esc(r.srcSet)}" imagesizes="${esc(r.sizes)}"` : ""
+  } fetchpriority="high" />`;
+}
 
 const productCard = (p) =>
   `<li><a href="/product/${esc(p._id)}">${esc(p.name)}</a> — ${esc(inr(cats.getEffectivePrice(p)))}</li>`;
@@ -160,7 +191,7 @@ ${crumbs}
 const PRERENDER_STYLE = `<style id="prerender-style">[data-prerender]{max-width:60rem;margin:0 auto;padding:2rem 1.25rem;font-family:Inter,system-ui,sans-serif;line-height:1.6;color:#1f1a17}[data-prerender] ul,[data-prerender] ol{padding-left:1.25rem}[data-prerender] nav ul,[data-prerender] nav ol{display:flex;flex-wrap:wrap;gap:.75rem;list-style:none;padding:0}[data-prerender] img{max-width:100%;height:auto}[data-prerender] h1{font-family:"EB Garamond",Georgia,serif}</style>`;
 
 // ---------------------------------------------------------------- route inventory
-/** @type {Array<{path:string,title?:string,description:string,ogImage?:string,ogType?:string,jsonLd?:any,body:string,lastmod?:string}>} */
+/** @type {Array<{path:string,title?:string,description:string,ogImage?:string,ogType?:string,jsonLd?:any,body:string,lastmod?:string,preloadImage?:string}>} */
 const routes = [];
 
 // Home
@@ -219,8 +250,10 @@ for (const p of products) {
     description: p.description
       ? String(p.description).slice(0, 155)
       : "Discover Revakalp ethnic wear, sarees, lehengas, and festive silhouettes.",
-    ogImage: images[0],
+    // Social crawlers get a fixed JPEG rather than a negotiated format
+    ogImage: images[0] ? img.cloudinaryUrl(images[0], 1200).replace("/f_auto,", "/f_jpg,") : undefined,
     ogType: "product",
+    preloadImage: images[0],
     lastmod: p.updatedAt ? new Date(p.updatedAt).toISOString() : undefined,
     jsonLd: [
       seo.buildProductSchema(ORIGIN, p, { images, availableStock: stock, effectivePrice: price, reviews: [] }),
@@ -234,7 +267,7 @@ for (const p of products) {
     body: frame(
       `<h1>${esc(p.name)}</h1>
 <p><strong>${esc(inr(price))}</strong> · ${stock > 0 ? "In stock" : "Out of stock"}${p.code ? ` · Code ${esc(p.code)}` : ""}</p>
-${images[0] ? `<img src="${esc(abs(images[0]))}" alt="${esc(p.name)}">` : ""}
+${images[0] ? imgTag(abs(images[0]), p.name, img.PRODUCT_HERO_IMAGE) : ""}
 ${p.description ? `<p>${esc(p.description)}</p>` : ""}
 ${p.specs?.care ? `<p>Care: ${esc(p.specs.care)}</p>` : ""}
 <p>Shipped pan-India within 3–5 business days · 7-day returns on unworn pieces · <a href="/contact">Visit or contact our Indore boutique</a></p>`,
@@ -367,12 +400,19 @@ function stripSeoHead(html) {
     .replace(/<!--\s*Open Graph & Twitter Cards\s*-->\s*/i, "");
 }
 
-const BASE_HTML = stripSeoHead(template);
+const BASE_HTML = (() => {
+  const html = stripSeoHead(template);
+  if (!themeDefaults) return html;
+  return html.replace(
+    /<html lang="en">/,
+    `<html lang="en" data-theme-default="${esc(themeDefaults.scheme)}" data-mode-default="${esc(themeDefaults.mode)}">`
+  );
+})();
 if (!/<meta name="viewport"[^>]*>/.test(BASE_HTML) || !BASE_HTML.includes('<div id="root"></div>')) {
   throw new Error("[build-seo] dist/index.html no longer matches the expected template markers");
 }
 
-function renderPage({ title, description, canonicalPath, ogImage, ogType = "website", jsonLd, body = "", noindex = false }) {
+function renderPage({ title, description, canonicalPath, ogImage, ogType = "website", jsonLd, body = "", noindex = false, preloadImage }) {
   const fullTitle = title ? `${title} | REVAKALP` : "REVAKALP — Weaving Life Into Time";
   const image = abs(ogImage || copy.DEFAULT_OG_IMAGE);
   const canonical = canonicalPath ? abs(canonicalPath) : null;
@@ -393,6 +433,7 @@ function renderPage({ title, description, canonicalPath, ogImage, ogType = "webs
     `<meta name="twitter:title" content="${esc(fullTitle)}" />`,
     `<meta name="twitter:description" content="${esc(description)}" />`,
     `<meta name="twitter:image" content="${esc(image)}" />`,
+    imagePreload(preloadImage),
     jsonLdScript(jsonLd),
     body ? PRERENDER_STYLE : "",
   ]

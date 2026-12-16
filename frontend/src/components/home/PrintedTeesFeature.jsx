@@ -67,7 +67,7 @@ export default function PrintedTeesFeature() {
               <div className="relative rounded-[2px] overflow-hidden bg-[#2B0E17] border border-[#D4AF63]/40 p-5 sm:p-8 flex flex-col sm:flex-row items-center gap-5 sm:gap-6">
                 <div className="w-full sm:w-48 aspect-[9/16] rounded-[2px] overflow-hidden bg-[#2B0E17] shrink-0 border border-[#D4AF63]/35">
                   <img
-                    src="/category-tiles/printed-t-shirts.png"
+                    src="/category-tiles/printed-t-shirts.webp"
                     alt="Illustrative graphic art for Revakalp Printed Tees category"
                     loading="lazy"
                     decoding="async"

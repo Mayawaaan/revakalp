@@ -14,6 +14,7 @@ import useStore from "../../store/store";
 import PageHero from "../../components/globalComponents/PageHero";
 import EmptyState from "../../components/ui/EmptyState";
 import EditorialButton from "../../components/ui/EditorialButton";
+import { cloudinaryUrl } from "../../utils/image";
 
 const STATUS_BADGE = {
   Processing: "bg-amber-50 text-amber-800 border-amber-200",
@@ -145,8 +146,9 @@ const Orders = () => {
                         <div key={item._id || idx} className="py-4 flex items-center gap-3 sm:gap-4">
                           {img && (
                             <img
-                              src={img}
+                              src={cloudinaryUrl(img, 160)}
                               alt={item.name}
+                              loading="lazy"
                               className="w-16 h-20 object-cover rounded-[2px] shrink-0 border border-[#38131E]/12"
                             />
                           )}

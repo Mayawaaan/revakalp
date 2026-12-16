@@ -42,8 +42,9 @@ AddType application/manifest+json .webmanifest
   Header always set X-Frame-Options "DENY"
   Header always set Referrer-Policy "strict-origin-when-cross-origin"
 
+  # Revalidate HTML on every visit, but allow storage so the back/forward cache keeps working
   <FilesMatch "\.html$">
-    Header set Cache-Control "no-cache, no-store, must-revalidate"
+    Header set Cache-Control "no-cache"
   </FilesMatch>
 
   <FilesMatch "\.(js|css|woff2|webp|png|jpg|jpeg|svg|glb)$">

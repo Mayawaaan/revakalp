@@ -68,7 +68,7 @@ export default function TextileExperience() {
       className="absolute inset-0 bg-gradient-to-br from-[#2B0E17] via-[#38131E] to-[#2B0E17]"
     >
       <img
-        src="/category-tiles/lehengas.png"
+        src="/category-tiles/lehengas.webp"
         alt=""
         loading="lazy"
         className="w-full h-full object-cover opacity-30 mix-blend-luminosity"

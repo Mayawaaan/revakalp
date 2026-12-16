@@ -2,6 +2,7 @@ import React, { useEffect, useState } from "react";
 import { ArrowRight, Check, Copy } from "lucide-react";
 import useStore from "../../store/store";
 import EditorialButton from "../ui/EditorialButton";
+import { responsiveImageProps } from "../../utils/image";
 
 export default function CampaignAdBanner({
   slot = "promo_banner",
@@ -126,8 +127,12 @@ export default function CampaignAdBanner({
           {campaign.desktopImage && (
             <div className="lg:col-span-5 relative min-h-[220px] lg:min-h-[280px] overflow-hidden">
               <img
-                src={campaign.desktopImage}
+                {...responsiveImageProps(campaign.desktopImage, {
+                  sizes: "(min-width: 1024px) 42vw, 100vw",
+                })}
                 alt={campaign.altText || campaign.title}
+                loading="lazy"
+                decoding="async"
                 className="w-full h-full object-cover"
               />
               <div

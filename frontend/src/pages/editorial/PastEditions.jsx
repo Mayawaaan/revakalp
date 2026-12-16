@@ -15,6 +15,7 @@ import {
   normalizeSlug,
 } from "../../config/storefrontCategories";
 import { useSeoMeta } from "../../utils/seo";
+import { responsiveImageProps } from "../../utils/image";
 
 const PastEditions = () => {
   const { products, loading } = useStore();
@@ -86,9 +87,12 @@ const PastEditions = () => {
                     >
                       {imgUrl ? (
                         <img
-                          src={imgUrl}
+                          {...responsiveImageProps(imgUrl, {
+                            sizes: "(min-width: 1280px) 22vw, (min-width: 768px) 30vw, 50vw",
+                          })}
                           alt={item.name}
                           loading="lazy"
+                          decoding="async"
                           className="w-full h-full object-contain opacity-90"
                         />
                       ) : (

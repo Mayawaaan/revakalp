@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { X, ChevronDown, Heart, ShoppingBag, Search, User as UserIcon, LogOut, Shield } from "lucide-react";
 import BrandMark from "../brand/BrandMark";
-import { FEATURED_HERITAGE_TRADITIONS } from "../../data/heritageTraditions";
+import useHeritageTraditions from "../../hooks/useHeritageTraditions";
 import {
   STOREFRONT_LEHENGA_ONLY_MODE,
   isRedundantAllEntry,
@@ -19,6 +19,7 @@ export default function MobileNav({
   wishlistCount = 0,
   sareeTypes = [],
 }) {
+  const { featured: FEATURED_HERITAGE_TRADITIONS } = useHeritageTraditions(open);
   const closeBtnRef = useRef(null);
   const [expanded, setExpanded] = useState(null);
   const visibleSareeTypes = (sareeTypes || []).filter(
