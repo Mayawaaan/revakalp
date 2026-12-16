@@ -104,7 +104,44 @@ describe("Admin authorization middleware", () => {
     protectAdminRoute({ user: { role: "admin" } }, resAdmin, () => {
       nextCalled = true;
     });
+    assert.equal(resAdmin.statusCode, 200);
     assert.equal(nextCalled, true);
+  });
+
+  test("restricts admin access to ADMIN_ALLOWED_EMAILS when configured", () => {
+    const prevAllowed = process.env.ADMIN_ALLOWED_EMAILS;
+    try {
+      process.env.ADMIN_ALLOWED_EMAILS = "owner@revakalp.com, studio@revakalp.com";
+
+      let allowedNext = false;
+      const resOwner = createMockRes();
+      protectAdminRoute(
+        { user: { role: "admin", email: "Owner@Revakalp.com" } },
+        resOwner,
+        () => {
+          allowedNext = true;
+        }
+      );
+      assert.equal(allowedNext, true);
+
+      let blockedNext = false;
+      const resOtherAdmin = createMockRes();
+      protectAdminRoute(
+        { user: { role: "admin", email: "other@revakalp.com" } },
+        resOtherAdmin,
+        () => {
+          blockedNext = true;
+        }
+      );
+      assert.equal(resOtherAdmin.statusCode, 403);
+      assert.equal(blockedNext, false);
+    } finally {
+      if (prevAllowed === undefined) {
+        delete process.env.ADMIN_ALLOWED_EMAILS;
+      } else {
+        process.env.ADMIN_ALLOWED_EMAILS = prevAllowed;
+      }
+    }
   });
 });
 

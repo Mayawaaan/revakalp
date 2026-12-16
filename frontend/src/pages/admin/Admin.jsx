@@ -25,20 +25,21 @@ import useBodyScrollLock from "../../hooks/useBodyScrollLock";
 import useReducedMotion from "../../components/motion/useReducedMotion";
 import BrandMark from "../../components/brand/BrandMark";
 import ThemeSwitcher from "../../components/theme/ThemeSwitcher";
+import { adminPath } from "../../config/adminRoute";
 
 const navLinks = [
-  { to: "/admin", end: true, icon: LayoutDashboard, label: "Dashboard" },
-  { to: "/admin/cms", icon: Megaphone, label: "Campaigns & Ads" },
-  { to: "/admin/products", icon: Package, label: "Products" },
-  { to: "/admin/inventory", icon: Store, label: "Inventory / POS" },
-  { to: "/admin/orders", icon: ShoppingCart, label: "Orders" },
-  { to: "/admin/collections", icon: Layers, label: "Collections" },
-  { to: "/admin/types", icon: List, label: "Types" },
-  { to: "/admin/coupons", icon: Ticket, label: "Coupons" },
-  { to: "/admin/users", icon: Users, label: "Users" },
-  { to: "/admin/grievances", icon: MessageSquareWarning, label: "Grievances" },
-  { to: "/admin/analytics", icon: BarChart3, label: "Analytics" },
-  { to: "/admin/settings", icon: Settings, label: "Settings & Theme" },
+  { to: adminPath(), end: true, icon: LayoutDashboard, label: "Dashboard" },
+  { to: adminPath("cms"), icon: Megaphone, label: "Campaigns & Ads" },
+  { to: adminPath("products"), icon: Package, label: "Products" },
+  { to: adminPath("inventory"), icon: Store, label: "Inventory / POS" },
+  { to: adminPath("orders"), icon: ShoppingCart, label: "Orders" },
+  { to: adminPath("collections"), icon: Layers, label: "Collections" },
+  { to: adminPath("types"), icon: List, label: "Types" },
+  { to: adminPath("coupons"), icon: Ticket, label: "Coupons" },
+  { to: adminPath("users"), icon: Users, label: "Users" },
+  { to: adminPath("grievances"), icon: MessageSquareWarning, label: "Grievances" },
+  { to: adminPath("analytics"), icon: BarChart3, label: "Analytics" },
+  { to: adminPath("settings"), icon: Settings, label: "Settings & Theme" },
 ];
 
 const MotionDiv = motion.div;
@@ -52,6 +53,29 @@ const Admin = () => {
   const reducedMotion = useReducedMotion();
 
   useBodyScrollLock(sidebarOpen);
+
+  useEffect(() => {
+    let robotsMeta = document.querySelector('meta[name="robots"]');
+    let created = false;
+    if (!robotsMeta) {
+      robotsMeta = document.createElement("meta");
+      robotsMeta.setAttribute("name", "robots");
+      document.head.appendChild(robotsMeta);
+      created = true;
+    }
+    const prevContent = robotsMeta.getAttribute("content");
+    robotsMeta.setAttribute("content", "noindex, nofollow");
+
+    return () => {
+      if (created) {
+        robotsMeta.remove();
+      } else if (prevContent !== null) {
+        robotsMeta.setAttribute("content", prevContent);
+      } else {
+        robotsMeta.removeAttribute("content");
+      }
+    };
+  }, []);
 
   useEffect(() => {
     const headerEl = document.querySelector("[data-site-header]");

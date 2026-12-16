@@ -94,7 +94,7 @@ app.use(
         imgSrc: ["'self'", "data:", "blob:", "https:"],
         connectSrc: ["'self'", "https:"],
         mediaSrc: ["'self'", "blob:", "https:"],
-        frameSrc: ["'self'", "https://challenges.cloudflare.com"],
+        frameSrc: ["'self'", "https://maps.google.com", "https://www.google.com", "https://challenges.cloudflare.com"],
         workerSrc: ["'self'", "blob:"],
         objectSrc: ["'none'"],
         baseUri: ["'self'"],

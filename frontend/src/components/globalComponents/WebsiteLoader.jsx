@@ -3,6 +3,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import useStore from "../../store/store";
 import BrandMark from "../brand/BrandMark";
 import useReducedMotion from "../motion/useReducedMotion";
+import { isAdminPathname } from "../../config/adminRoute";
 import { IS_PRERENDER_CAPTURE, isPrerenderedVisit } from "../../utils/prerender";
 
 const MotionDiv = motion.div;
@@ -10,7 +11,7 @@ const MotionP = motion.p;
 
 /**
  * Luxury woven-curtain initial loader synchronized with page-entry choreography.
- * Skips immediately for /admin routes or reduced-motion users and triggers
+ * Skips immediately for admin portal routes or reduced-motion users and triggers
  * `setSiteLoaded(true)` right as the curtain lifts so hero & scroll animations
  * begin only once the screen opens.
  */
@@ -22,7 +23,7 @@ const WebsiteLoader = () => {
 
   const isAdminPath =
     typeof window !== "undefined" &&
-    window.location.pathname.startsWith("/admin");
+    isAdminPathname(window.location.pathname);
   // Pre-rendered pages are already on screen, so the curtain would only hide content
   const skipCurtain = isAdminPath || IS_PRERENDER_CAPTURE || isPrerenderedVisit();
 

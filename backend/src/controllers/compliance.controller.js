@@ -121,7 +121,7 @@ export const getPublicComplianceInfo = async (req, res) => {
       gstin: settings.gstin || "",
       address:
         settings.address ||
-        "231-231, Shop No. 2, Dhanwantri Nagar, Rajendra Nagar, Indore, Madhya Pradesh – 452012",
+        "117-B, Rajendra Nagar, Indore, Madhya Pradesh – 452012",
       supportEmail: settings.supportEmail || "contact@revakalp.com",
       phone: settings.phone || "+91 91096-76562",
       grievanceOfficerName: settings.grievanceOfficerName || "Anjali Katare",

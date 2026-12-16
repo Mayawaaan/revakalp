@@ -9,9 +9,7 @@ User-agent: ClaudeBot
 User-agent: Google-Extended
 Allow: /
 
-# Exclude transactional, account, and admin paths from indexing
-Disallow: /admin
-Disallow: /admin/
+# Exclude transactional and account paths from indexing
 Disallow: /cart
 Disallow: /place-order
 Disallow: /order-success

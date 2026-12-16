@@ -477,9 +477,9 @@ const PlaceOrder = () => {
                 </Link>
                 ,{" "}
                 <Link to="/returns-exchanges" className="text-[#38131E] font-semibold underline">
-                  7-Day Returns Policy
-                </Link>{" "}
-                (continuous unboxing video required), and{" "}
+                  Cancellation &amp; No-Return Policy
+                </Link>
+                , and{" "}
                 <Link to="/privacy-policy" className="text-[#38131E] font-semibold underline">
                   Privacy Policy
                 </Link>

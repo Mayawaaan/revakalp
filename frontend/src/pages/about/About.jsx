@@ -10,7 +10,7 @@ const About = () => {
   const settings = useStore((s) => s.settings);
   const address =
     settings?.address?.trim() ||
-    "231-231, Shop No. 2, Dhanwantri Nagar, Rajendra Nagar, Indore, Madhya Pradesh – 452012";
+    "117-B, Rajendra Nagar, Indore, Madhya Pradesh – 452012";
   const phone = settings?.phone?.trim() || "9109676562";
 
   const aboutJsonLd = useMemo(() => {

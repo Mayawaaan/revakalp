@@ -1,7 +1,6 @@
 import React, { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import useAuth from "../../hooks/useAuth";
-import useStore from "../../store/store";
 import BrandMark from "../../components/brand/BrandMark";
 import EditorialButton from "../../components/ui/EditorialButton";
 import PasswordInput from "../../components/ui/PasswordInput";
@@ -32,12 +31,7 @@ const Login = () => {
         getGuardFields()
       );
       if (success) {
-        const loggedInUser = useStore.getState().user;
-        if (loggedInUser && loggedInUser.role === "admin") {
-          navigate("/admin");
-        } else {
-          navigate("/");
-        }
+        navigate("/");
       } else {
         resetGuard();
       }

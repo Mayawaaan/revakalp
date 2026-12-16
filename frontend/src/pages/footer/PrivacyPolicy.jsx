@@ -16,7 +16,7 @@ const PrivacyPolicy = () => {
   const legalName = settings?.legalEntityName?.trim() || "Revakalp";
   const address =
     settings?.address?.trim() ||
-    "231-231, Shop No. 2, Dhanwantri Nagar, Rajendra Nagar, Indore, Madhya Pradesh – 452012";
+    "117-B, Rajendra Nagar, Indore, Madhya Pradesh – 452012";
   const supportEmail = settings?.supportEmail?.trim() || "contact@revakalp.com";
   const officerName = settings?.grievanceOfficerName?.trim() || "Anjali Katare";
   const officerRole =

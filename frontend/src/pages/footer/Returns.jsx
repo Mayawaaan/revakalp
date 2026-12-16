@@ -11,9 +11,9 @@ const Returns = () => {
   const phone = settings?.phone?.trim() || "+91 91096-76562";
 
   useSeoMeta({
-    title: "Returns, Exchanges & Cancellations",
+    title: "Cancellation & No-Return Policy",
     description:
-      "Revakalp 7-day return, exchange, cancellation, and refund policy in line with Consumer Protection (E-Commerce) Rules, 2020.",
+      "Revakalp cancellation, all-sales-final no-return/no-exchange policy, and defective delivery review terms under Consumer Protection (E-Commerce) Rules, 2020.",
     canonicalPath: "/returns-exchanges",
   });
 
@@ -21,16 +21,16 @@ const Returns = () => {
     <div className="bg-[#F7F1E5] text-[#1A1718]">
       <PageHero
         label="Consumer Protection Policy"
-        title="Returns, Exchanges & Cancellations"
-        subtitle="Clear rules for cancelling an order, requesting a return or exchange, and receiving refunds."
+        title="Cancellation & No-Return Policy"
+        subtitle="Clear terms on pre-dispatch cancellations, final-sale purchases, and damaged or incorrect deliveries."
       />
 
       <div className="max-w-4xl mx-auto px-4 sm:px-6 py-12 sm:py-16 space-y-8">
         <div className="rk-surface-card p-6 border-[#D4AF63]/60">
-          <p className="font-serif text-xl text-[#38131E] mb-1">7-Day Return Window</p>
+          <p className="font-serif text-xl text-[#38131E] mb-1">No Returns or Exchanges</p>
           <p className="text-sm text-[#1A1718]/75">
-            Please reach out within 7 days of delivery with original tags attached and a clear,
-            continuous unboxing video.
+            All sales are final once an order is delivered. We do not offer returns or exchanges
+            after delivery. Orders may be cancelled prior to dispatch.
           </p>
         </div>
 
@@ -53,54 +53,42 @@ const Returns = () => {
 
           <div className="py-6">
             <h2 className="font-serif text-2xl text-[#38131E] mb-3">
-              What&apos;s Eligible for Return or Exchange
+              All Sales Final (No Returns or Exchanges)
             </h2>
-            <p className="text-sm text-[#1A1718]/80 mb-2">
-              Orders may be returned or exchanged within{" "}
-              <strong className="text-[#38131E]">7 days</strong> of delivery provided the item:
+            <p className="text-sm text-[#1A1718]/80 leading-relaxed mb-3">
+              Due to the curated, boutique nature of our garments, all delivered orders are final
+              and we do not accept returns or exchanges after delivery for preference, sizing, or
+              subtle visual differences.
             </p>
-            <ul className="list-disc pl-5 space-y-1.5 text-sm text-[#1A1718]/80">
-              <li>Is unworn, unwashed, and unaltered</li>
-              <li>Has original tags, labels, and packaging intact</li>
-              <li>Has no stains, perfume, or post-delivery damage</li>
-              <li>Is supported by a continuous, unedited 360-degree unboxing video</li>
-            </ul>
+            <p className="text-sm text-[#1A1718]/80 leading-relaxed">
+              Product images on the store include AI-enhanced studio visuals rendered to preserve
+              each garment faithfully; subtle variations in tone, embroidery, or drape may occur in
+              the physical piece. We encourage you to contact our Indore store before ordering for
+              sizing guidance or live photos/videos of the actual garment.
+            </p>
           </div>
 
           <div className="py-6">
             <h2 className="font-serif text-2xl text-[#38131E] mb-3">
-              Defective, Damaged, or Wrong Items
+              Damaged, Defective, or Incorrect Delivery
             </h2>
             <p className="text-sm text-[#1A1718]/80 leading-relaxed">
               In compliance with the Consumer Protection (E-Commerce) Rules, 2020, if an item
               arrives damaged, defective, materially different from its description, or incorrectly
-              sent, we gladly accept a replacement or full refund upon sharing your unboxing video —
-              even if the item was purchased on discount.
+              sent, contact{" "}
+              <a href={`mailto:${supportEmail}`} className="text-[#38131E] font-semibold underline">
+                {supportEmail}
+              </a>{" "}
+              or <strong className="text-[#38131E]">{phone}</strong> promptly upon delivery with your
+              order ID and a clear, continuous 360-degree unboxing video for review.
             </p>
           </div>
 
           <div className="py-6">
-            <h2 className="font-serif text-2xl text-[#38131E] mb-3">Items Not Eligible</h2>
-            <ul className="list-disc pl-5 space-y-1.5 text-sm text-[#1A1718]/80">
-              <li>Custom-stitched, tailored, or fall/pico altered garments</li>
-              <li>Clearance or final-sale items (except where delivered damaged or incorrect)</li>
-            </ul>
-          </div>
-
-          <div className="py-6">
-            <h2 className="font-serif text-2xl text-[#38131E] mb-4">How to Request a Return</h2>
-            <ol className="list-decimal pl-5 space-y-2 text-sm text-[#1A1718]/80 leading-relaxed">
-              <li>Email {supportEmail} within 7 days of delivery with your order ID, reason, and continuous unboxing video.</li>
-              <li>Our Indore team reviews every request within 24–48 hours.</li>
-              <li>Once approved, we coordinate return pickup or shipping instructions.</li>
-            </ol>
-          </div>
-
-          <div className="py-6">
-            <h2 className="font-serif text-2xl text-[#38131E] mb-2">Refunds &amp; Exchanges</h2>
+            <h2 className="font-serif text-2xl text-[#38131E] mb-2">Refunds</h2>
             <p className="text-sm text-[#1A1718]/80 leading-relaxed">
-              Once the returned item reaches our store and passes quality inspection, prepaid
-              refunds are initiated within{" "}
+              Approved refunds for pre-dispatch cancellations or verified damaged, defective, or
+              incorrect deliveries are initiated within{" "}
               <strong className="text-[#38131E]">7–10 business days</strong> to your original
               payment method. Eligible Cash on Delivery refunds are transferred via UPI or bank
               transfer after confirming your details.

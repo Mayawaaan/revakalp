@@ -1,15 +1,18 @@
 import React from "react";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, MapPin, ExternalLink } from "lucide-react";
 import useStore from "../../store/store";
 import BrandMark from "../brand/BrandMark";
 import EditorialButton from "../ui/EditorialButton";
+import StoreLocationMap, {
+  STORE_ADDRESS,
+  STORE_MAP_LINK_URL,
+} from "../ui/StoreLocationMap";
 
 export default function StoreStory() {
   const settings = useStore((s) => s.settings);
 
   const address =
-    settings?.address?.trim() ||
-    "231-231, Shop No. 2, Dhanwantri Nagar, Rajendra Nagar, Indore, Madhya Pradesh – 452012";
+    settings?.address?.trim() || STORE_ADDRESS;
   const phone = settings?.phone?.trim() || "+91 91096-76562";
   const email = settings?.supportEmail?.trim() || "contact@revakalp.com";
 
@@ -91,8 +94,26 @@ export default function StoreStory() {
               <EditorialButton to="/contact" variant="secondary" className="w-full sm:w-auto">
                 <span>Get in Touch</span>
               </EditorialButton>
+              <a
+                href={STORE_MAP_LINK_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center justify-center gap-2 min-h-[46px] px-5 py-2.5 rounded-[2px] border border-[#38131E]/25 bg-[#F7F1E5] hover:border-[#38131E] text-xs uppercase tracking-[0.18em] font-semibold text-[#38131E] transition-colors w-full sm:w-auto"
+              >
+                <MapPin className="w-3.5 h-3.5" />
+                <span>Get Directions</span>
+                <ExternalLink className="w-3 h-3" />
+              </a>
             </div>
           </div>
+        </div>
+
+        <div className="mt-8 sm:mt-12" data-reveal="card">
+          <StoreLocationMap
+            compact
+            heightClass="h-[240px] sm:h-[280px]"
+            address={address}
+          />
         </div>
       </div>
     </section>

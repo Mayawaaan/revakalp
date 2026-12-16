@@ -16,7 +16,7 @@ const Terms = () => {
   const legalName = settings?.legalEntityName?.trim() || "Revakalp";
   const address =
     settings?.address?.trim() ||
-    "231-231, Shop No. 2, Dhanwantri Nagar, Rajendra Nagar, Indore, Madhya Pradesh – 452012";
+    "117-B, Rajendra Nagar, Indore, Madhya Pradesh – 452012";
   const supportEmail = settings?.supportEmail?.trim() || "contact@revakalp.com";
 
   useSeoMeta({
@@ -79,19 +79,17 @@ const Terms = () => {
             </p>
           </PolicySection>
 
-          <PolicySection title="Delivery, Cancellations & Returns">
+          <PolicySection title="Delivery, Cancellations & Order Policy">
             <p className="text-sm text-[#1A1718]/80 leading-relaxed">
-              Shipping timelines, cancellation windows, our 7-day return &amp; exchange policy
-              (including the continuous unboxing video requirement), and protections for
-              defective or incorrect items are detailed on our{" "}
+              Shipping timelines, cancellation windows, our{" "}
+              <Link to="/returns-exchanges" className="text-[#38131E] font-semibold underline">
+                Cancellation &amp; No-Return Policy
+              </Link>
+              , and protections for defective or incorrect items are detailed on our{" "}
               <Link to="/delivery-information" className="text-[#38131E] font-semibold underline">
                 Delivery Information
               </Link>{" "}
-              and{" "}
-              <Link to="/returns-exchanges" className="text-[#38131E] font-semibold underline">
-                Returns &amp; Cancellations
-              </Link>{" "}
-              pages.
+              page.
             </p>
           </PolicySection>
 

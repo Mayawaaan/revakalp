@@ -141,7 +141,6 @@ router.get("/robots.txt", (req, res) => {
     "User-agent: ClaudeBot",
     "User-agent: Google-Extended",
     "Allow: /",
-    "Disallow: /admin",
     "Disallow: /cart",
     "Disallow: /place-order",
     "Disallow: /order-success",

@@ -53,7 +53,17 @@ export default function ProductCard({
   const isOutOfStock = stock === 0 || stock === null || (hasNumericStock && availableStock <= 0);
   if (hideOutOfStock && isOutOfStock) return null;
 
-  const isOnePiece = hasNumericStock && availableStock === 1;
+  const mrp = Number(price) || 0;
+  const rawDiscounted = Number(discountedPrice);
+  const effectiveDiscountPct =
+    Number(discount) > 0
+      ? Math.round(Number(discount))
+      : Number.isFinite(rawDiscounted) &&
+          rawDiscounted > 0 &&
+          rawDiscounted < mrp &&
+          mrp > 0
+      ? Math.round(((mrp - rawDiscounted) / mrp) * 100)
+      : 0;
 
   const isWishlisted = wishlist?.items?.some(
     (item) => (item.product?._id || item.product) === productId
@@ -84,17 +94,16 @@ export default function ProductCard({
     }
   };
 
-  const badgeText = isOnePiece
-    ? "Only 1 piece left"
-    : Number(discount) > 0
-    ? `${Math.round(discount)}% OFF`
-    : bestseller
-    ? "Bestseller"
-    : exclusivity && String(exclusivity).toLowerCase() !== "false"
-    ? String(exclusivity) === "true"
-      ? "Exclusive"
-      : String(exclusivity)
-    : null;
+  const badgeText =
+    effectiveDiscountPct > 0
+      ? `${effectiveDiscountPct}% OFF`
+      : bestseller
+      ? "Bestseller"
+      : exclusivity && String(exclusivity).toLowerCase() !== "false"
+      ? String(exclusivity) === "true"
+        ? "Exclusive"
+        : String(exclusivity)
+      : null;
 
   return (
     <article data-reveal="card" className="group flex flex-col">
@@ -122,7 +131,13 @@ export default function ProductCard({
 
         {/* Minimal Status Tag */}
         {badgeText && (
-          <span className="pointer-events-none absolute top-2 left-2 sm:top-3 sm:left-3 max-w-[calc(100%-3.25rem)] truncate bg-[#2B0E17]/92 text-[#F1D889] text-[9px] sm:text-[10px] font-semibold tracking-[0.14em] sm:tracking-[0.18em] uppercase px-2 sm:px-2.5 py-0.5 sm:py-1 rounded-[2px] border border-[#D4AF63]/45">
+          <span
+            className={`pointer-events-none absolute top-2 left-2 sm:top-3 sm:left-3 max-w-[calc(100%-3.25rem)] truncate text-[9px] sm:text-[10px] font-semibold tracking-[0.14em] sm:tracking-[0.18em] uppercase px-2 sm:px-2.5 py-0.5 sm:py-1 rounded-[2px] border ${
+              effectiveDiscountPct > 0
+                ? "bg-[#38131E] text-[#F1D889] border-[#D4AF63]/70 shadow-sm"
+                : "bg-[#2B0E17]/92 text-[#F1D889] border-[#D4AF63]/45"
+            }`}
+          >
             {badgeText}
           </span>
         )}
@@ -194,11 +209,6 @@ export default function ProductCard({
             discount={discount}
             size="sm"
           />
-          {hasNumericStock && availableStock > 1 && availableStock <= 5 && (
-            <span className="text-[9px] sm:text-[10px] uppercase tracking-[0.12em] sm:tracking-[0.16em] text-[#38131E]/70 font-medium">
-              Only {availableStock} left
-            </span>
-          )}
         </div>
 
         {colorVariants.length > 1 && (

@@ -12,7 +12,7 @@ const Delivery = () => {
   const phone = settings?.phone?.trim() || "+91 91096-76562";
   const address =
     settings?.address?.trim() ||
-    "231-231, Shop No. 2, Dhanwantri Nagar, Rajendra Nagar, Indore, Madhya Pradesh – 452012";
+    "117-B, Rajendra Nagar, Indore, Madhya Pradesh – 452012";
 
   useSeoMeta({
     title: "Delivery & Shipping Policy",

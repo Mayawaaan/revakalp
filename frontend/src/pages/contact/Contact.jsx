@@ -1,8 +1,12 @@
 import React, { useMemo, useState } from "react";
-import { Check } from "lucide-react";
+import { Check, MapPin, ExternalLink } from "lucide-react";
 import PageHero from "../../components/globalComponents/PageHero";
 import NewsletterBox from "../../components/homepage/NewsletterBox";
 import EditorialButton from "../../components/ui/EditorialButton";
+import StoreLocationMap, {
+  STORE_ADDRESS,
+  STORE_MAP_LINK_URL,
+} from "../../components/ui/StoreLocationMap";
 import useStore from "../../store/store";
 import { buildOrganizationSchema, useSeoMeta } from "../../utils/seo";
 
@@ -12,8 +16,7 @@ export default function Contact() {
   const [sent, setSent] = useState(false);
 
   const address =
-    settings?.address?.trim() ||
-    "231-231, Shop No. 2, Dhanwantri Nagar, Rajendra Nagar, Indore, Madhya Pradesh – 452012";
+    settings?.address?.trim() || STORE_ADDRESS;
   const phone = settings?.phone?.trim() || "+91 91096-76562";
   const email = settings?.supportEmail?.trim() || "contact@revakalp.com";
 
@@ -63,6 +66,16 @@ export default function Contact() {
             <p className="text-xs font-medium text-[#38131E]">
               Mon – Sat | 10:30 AM – 8:30 PM
             </p>
+            <a
+              href={STORE_MAP_LINK_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1.5 text-xs uppercase tracking-[0.16em] font-semibold text-[#38131E] border-b border-[#D4AF63] pb-0.5 pt-1 hover:text-[#2B0E17]"
+            >
+              <MapPin className="w-3.5 h-3.5" />
+              <span>Get Directions</span>
+              <ExternalLink className="w-3 h-3" />
+            </a>
           </div>
 
           <div className="rk-surface-card p-7 space-y-3 border-t-4 border-t-[#D4AF63]">
@@ -85,6 +98,24 @@ export default function Contact() {
               View Open Roles
             </EditorialButton>
           </div>
+        </div>
+      </div>
+
+      {/* Pinned Store Location Map */}
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 mb-16">
+        <div className="space-y-4">
+          <div className="flex flex-wrap items-end justify-between gap-2">
+            <div>
+              <p className="text-[11px] uppercase tracking-[0.26em] text-[#38131E]/65 font-semibold">
+                Store Locator
+              </p>
+              <h2 className="font-serif text-2xl sm:text-3xl text-[#38131E]">
+                Find Us in Rajendra Nagar, Indore
+              </h2>
+            </div>
+            <p className="text-xs sm:text-sm text-[#1A1718]/70">{address}</p>
+          </div>
+          <StoreLocationMap address={address} />
         </div>
       </div>
 

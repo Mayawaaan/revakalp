@@ -46,6 +46,82 @@ const normalizeSizes = (sizes) => {
     return undefined;
 };
 
+export const resolveOrderedProductImages = ({
+    currentImages = [],
+    existingImages,
+    hasExistingField = false,
+    imageOrderRaw,
+    uploadedNewUrls = [],
+}) => {
+    const currentList = Array.isArray(currentImages) ? currentImages.filter(Boolean) : [];
+    const allowedExisting = new Set(currentList);
+    const newUrls = Array.isArray(uploadedNewUrls) ? uploadedNewUrls.filter(Boolean) : [];
+
+    let parsedOrder = null;
+    if (imageOrderRaw !== undefined && imageOrderRaw !== null && imageOrderRaw !== "") {
+        try {
+            const candidate =
+                typeof imageOrderRaw === "string" ? JSON.parse(imageOrderRaw) : imageOrderRaw;
+            if (Array.isArray(candidate)) {
+                parsedOrder = candidate;
+            }
+        } catch {
+            parsedOrder = null;
+        }
+    }
+
+    if (parsedOrder) {
+        const seen = new Set();
+        const finalImageUrls = [];
+        const pushUnique = (url) => {
+            if (typeof url === "string" && url && !seen.has(url)) {
+                seen.add(url);
+                finalImageUrls.push(url);
+            }
+        };
+
+        for (const entry of parsedOrder) {
+            if (!entry || typeof entry !== "object") continue;
+            if (entry.type === "existing" && allowedExisting.has(entry.url)) {
+                pushUnique(entry.url);
+            } else if (entry.type === "new") {
+                const idx = Number(entry.fileIndex);
+                if (Number.isInteger(idx) && idx >= 0 && idx < newUrls.length) {
+                    pushUnique(newUrls[idx]);
+                }
+            }
+        }
+
+        // Safety net: append any newly uploaded URLs not referenced in imageOrder
+        for (const url of newUrls) {
+            pushUnique(url);
+        }
+
+        const imagesToDelete = currentList.filter((url) => !seen.has(url));
+        return { shouldUpdate: true, finalImageUrls, imagesToDelete };
+    }
+
+    // Backward-compatible fallback when imageOrder is not sent
+    const retainedExisting = hasExistingField
+        ? Array.isArray(existingImages)
+            ? existingImages.filter(Boolean)
+            : existingImages
+            ? [existingImages]
+            : []
+        : [...currentList];
+
+    const finalImageUrls = [...retainedExisting, ...newUrls];
+    const imagesToDelete = hasExistingField
+        ? currentList.filter((url) => !retainedExisting.includes(url))
+        : [];
+
+    return {
+        shouldUpdate: hasExistingField || newUrls.length > 0,
+        finalImageUrls,
+        imagesToDelete,
+    };
+};
+
 const generateUniqueProductCode = async (state) => {
     let code;
     let isUnique = false;
@@ -327,6 +403,7 @@ export const updateProduct = async (req, res) => {
             colorHex,
             variantGroup,
             existingImages,
+            imageOrder,
         } = req.body;
 
         const hasSizes = hasSizesRaw !== undefined
@@ -379,32 +456,35 @@ export const updateProduct = async (req, res) => {
             req.body,
             "existingImages"
         );
-        let finalImageUrls = hasExistingField
-            ? Array.isArray(existingImages)
-                ? existingImages.filter(Boolean)
-                : existingImages
-                ? [existingImages]
-                : []
-            : [...(productToUpdate.image || [])];
-
-        if (hasExistingField) {
-            const imagesToDelete = (productToUpdate.image || []).filter(
-                (url) => !finalImageUrls.includes(url)
-            );
-            for (const imageUrl of imagesToDelete) {
-                const publicId = getPublicIdFromUrl(imageUrl);
-                if (publicId) await deleteImageFromCloudinary(publicId);
-            }
-        }
-
+        const uploadedNewUrls = [];
         if (req.files && req.files.length > 0) {
             for (const file of req.files) {
                 const newImageUrl = await uploadImageToCloudinary(file);
-                finalImageUrls.push(newImageUrl);
+                uploadedNewUrls.push(newImageUrl);
                 await fs.unlink(file.path);
             }
         }
-        if (hasExistingField || (req.files && req.files.length > 0)) {
+
+        const {
+            shouldUpdate,
+            finalImageUrls,
+            imagesToDelete,
+        } = resolveOrderedProductImages({
+            currentImages: productToUpdate.image,
+            existingImages,
+            hasExistingField,
+            imageOrderRaw: imageOrder,
+            uploadedNewUrls,
+        });
+
+        for (const imageUrl of imagesToDelete) {
+            const publicId = getPublicIdFromUrl(imageUrl);
+            if (publicId) {
+                await deleteImageFromCloudinary(publicId).catch(() => {});
+            }
+        }
+
+        if (shouldUpdate) {
             updateFields.image = finalImageUrls;
         }
         // console.log("Update Fields:", updateFields);

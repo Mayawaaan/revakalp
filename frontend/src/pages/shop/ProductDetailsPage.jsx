@@ -10,6 +10,7 @@ import {
   Minus,
   Plus,
   ArrowRight,
+  Info,
 } from "lucide-react";
 import useStore from "../../store/store";
 import { apiFetch } from "../../hooks/useApiHelper";
@@ -761,6 +762,28 @@ const ProductDetailsPage = () => {
               </button>
             </div>
 
+            {/* AI Visual Presentation Disclosure */}
+            <div
+              role="note"
+              className="rounded-[2px] border border-[#D4AF63]/60 bg-[#EFE6D5]/75 px-4 py-3.5 flex items-start gap-3"
+            >
+              <Info className="w-4 h-4 text-[#38131E] shrink-0 mt-0.5" />
+              <div className="space-y-1 text-xs leading-relaxed text-[#1A1718]/85">
+                <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#38131E]">
+                  Visual Presentation Note
+                </p>
+                <p>
+                  Product visuals on this page are AI-generated studio presentations crafted to
+                  preserve the original garment&apos;s fabric, color palette, embroidery, and
+                  silhouette as faithfully as possible. Because AI-rendered imagery can occasionally
+                  introduce subtle inaccuracies, minor variations in texture, detailing, drape, or
+                  tone may occur in the actual handcrafted piece. For live photos or a video
+                  preview of the physical garment before ordering, please contact our Indore
+                  boutique.
+                </p>
+              </div>
+            </div>
+
             {/* Product Details & Metadata */}
             <div className="pt-4 border-t border-[#38131E]/10 space-y-4">
               <h2 className="text-xs font-semibold uppercase tracking-[0.22em] text-[#38131E]">
@@ -863,7 +886,7 @@ const ProductDetailsPage = () => {
               </div>
               <div className="p-3.5 rounded-[2px] bg-[#F7F1E5] border border-[#38131E]/12 text-center">
                 <p className="text-xs font-medium text-[#38131E]">
-                  7-day returns (unboxing video)
+                  No returns or exchanges
                 </p>
               </div>
             </div>

@@ -161,7 +161,7 @@ Phone: ${addr.phone}`,
     .fontSize(9)
     .fillColor("#6b7280")
     .text(
-      "Thank you for shopping with us.\nThis is a system-generated invoice and does not require a signature.Remember to keep this invoice for your records. and make sure to contact us within 7 days for any issues regarding this order. and we will be happy to assist you.also, please check seal on the bill and ensure it is not tampered with. if you find any discrepancies, please contact our support immediately.",
+      "Thank you for shopping with us.\nThis is a system-generated invoice and does not require a signature. Please retain this invoice for your records, inspect the parcel seal upon delivery, and contact our support team immediately if you notice any tampering or delivery discrepancy.",
       50,
 
       doc.page.height - 110,

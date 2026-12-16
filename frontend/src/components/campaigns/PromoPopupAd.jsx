@@ -3,6 +3,7 @@ import { useLocation } from "react-router-dom";
 import { X, ArrowRight, Copy, Check } from "lucide-react";
 import useStore from "../../store/store";
 import EditorialButton from "../ui/EditorialButton";
+import { isAdminPathname } from "../../config/adminRoute";
 import { IS_PRERENDER_CAPTURE } from "../../utils/prerender";
 
 export default function PromoPopupAd() {
@@ -19,7 +20,7 @@ export default function PromoPopupAd() {
     : null;
 
   const isAdminOrAuth =
-    pathname.startsWith("/admin") ||
+    isAdminPathname(pathname) ||
     pathname.startsWith("/login") ||
     pathname.startsWith("/signup");
 

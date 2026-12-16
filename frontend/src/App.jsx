@@ -1,5 +1,5 @@
 import React, { Suspense, lazy, useEffect } from "react";
-import { Routes, Route, useLocation } from "react-router-dom";
+import { Routes, Route, useLocation, useNavigate } from "react-router-dom";
 import { AnimatePresence, motion } from "framer-motion";
 import useLenis from "./hooks/useLenis";
 import useReducedMotion from "./components/motion/useReducedMotion";
@@ -71,8 +71,13 @@ const InventoryPOS = lazy(() => import("./pages/admin/InventoryPOS"));
 const ManageCMS = lazy(() => import("./pages/admin/ManageCMS"));
 const ManageGrievances = lazy(() => import("./pages/admin/ManageGrievances"));
 
-/* ===== Store ===== */
+/* ===== Store & Route Config ===== */
 import useStore from "./store/store";
+import {
+  ADMIN_BASE_PATH,
+  isAdminPathname,
+  isAuthorizedAdminUser,
+} from "./config/adminRoute";
 
 const RouteFallback = () => (
   <div data-route-fallback className="min-h-[60vh] flex items-center justify-center bg-[#F7F1E5] text-[#38131E] text-sm tracking-[0.2em] uppercase">
@@ -86,6 +91,7 @@ const MotionDiv = motion.div;
 const App = () => {
   useLenis();
   const location = useLocation();
+  const navigate = useNavigate();
   const reducedMotion = useReducedMotion();
 
   const {
@@ -99,8 +105,8 @@ const App = () => {
     settings,
   } = useStore();
 
-  const routeTransitionKey = location.pathname.startsWith("/admin")
-    ? "/admin"
+  const routeTransitionKey = isAdminPathname(location.pathname)
+    ? ADMIN_BASE_PATH
     : location.pathname;
 
   /* Load public data and restore active session */
@@ -119,12 +125,35 @@ const App = () => {
     }
   }, [user, fetchWishlist, fetchCart]);
 
+  /* Discreet owner-only shortcut (Ctrl/Cmd + Shift + A) to open private portal */
+  useEffect(() => {
+    const onKeyDown = (e) => {
+      if (
+        !(e.ctrlKey || e.metaKey) ||
+        !e.shiftKey ||
+        e.key.toLowerCase() !== "a"
+      ) {
+        return;
+      }
+      const tag = String(e.target?.tagName || "").toLowerCase();
+      if (tag === "input" || tag === "textarea" || e.target?.isContentEditable) {
+        return;
+      }
+      if (!isAuthorizedAdminUser(user)) return;
+      e.preventDefault();
+      navigate(ADMIN_BASE_PATH);
+    };
+
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [user, navigate]);
+
   const isAdminOrLoginRoute =
-    location.pathname.startsWith("/admin") ||
+    isAdminPathname(location.pathname) ||
     location.pathname.startsWith("/login");
   const maintenanceBlocked =
     Boolean(settings?.maintenanceMode) &&
-    user?.role !== "admin" &&
+    !isAuthorizedAdminUser(user) &&
     !isAdminOrLoginRoute;
 
   if (maintenanceBlocked) {
@@ -147,12 +176,6 @@ const App = () => {
           </a>
           .
         </p>
-        <a
-          href="/login"
-          className="text-[11px] uppercase tracking-[0.2em] text-[#D4AF63] hover:text-[#F1D889] underline"
-        >
-          Admin Sign In
-        </a>
       </div>
     );
   }
@@ -239,7 +262,7 @@ const App = () => {
 
             {/* Admin Protected */}
             <Route element={<AdminProtectedRoute />}>
-              <Route path="/admin" element={<Admin />}>
+              <Route path={ADMIN_BASE_PATH} element={<Admin />}>
                 <Route index element={<AdminDashboard />} />
                 <Route path="products" element={<ManageProducts />} />
                 <Route path="users" element={<UserManagement />} />

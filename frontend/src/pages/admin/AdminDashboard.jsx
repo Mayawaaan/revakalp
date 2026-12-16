@@ -22,6 +22,7 @@ import {
   AdminStaggerGrid,
   AdminStaggerItem,
 } from "../../components/admin/AdminMotion";
+import { adminPath } from "../../config/adminRoute";
 
 const StatCard = ({ title, value, icon, loading, accent }) => {
   const Icon = icon;
@@ -56,67 +57,67 @@ const QUICK_MODULES = [
   {
     title: "Campaigns & Ads Studio",
     desc: "Run hero banners, popups, announcements, and promotional strips.",
-    to: "/admin/cms",
+    to: adminPath("cms"),
     icon: Megaphone,
   },
   {
     title: "Products & Catalog",
     desc: "Add sarees, lehengas, specs, discounts, and product imagery.",
-    to: "/admin/products",
+    to: adminPath("products"),
     icon: Package,
   },
   {
     title: "Orders & Returns",
     desc: "Update order status, AWB tracking numbers, and return inspections.",
-    to: "/admin/orders",
+    to: adminPath("orders"),
     icon: ShoppingCart,
   },
   {
     title: "Inventory & Store POS",
     desc: "Record Indore boutique counter sales and reconcile stock.",
-    to: "/admin/inventory",
+    to: adminPath("inventory"),
     icon: Store,
   },
   {
     title: "Coupons & Promotions",
     desc: "Manage percentage promo codes, expiry dates, and usage limits.",
-    to: "/admin/coupons",
+    to: adminPath("coupons"),
     icon: Ticket,
   },
   {
     title: "Collections & Categories",
     desc: "Manage storefront collection portals and category cover imagery.",
-    to: "/admin/collections",
+    to: adminPath("collections"),
     icon: Layers,
   },
   {
     title: "Product Types",
     desc: "Configure saree types and classification slugs.",
-    to: "/admin/types",
+    to: adminPath("types"),
     icon: List,
   },
   {
     title: "Users & Admin Roles",
     desc: "Promote admins or manage customer accounts.",
-    to: "/admin/users",
+    to: adminPath("users"),
     icon: Users,
   },
   {
     title: "Grievances & Compliance",
     desc: "Review consumer tickets and record resolution notes.",
-    to: "/admin/grievances",
+    to: adminPath("grievances"),
     icon: MessageSquareWarning,
   },
   {
     title: "Analytics & AI Sentiment",
     desc: "Revenue trends, order charts, and 20-Lakh BiLSTM review insights.",
-    to: "/admin/analytics",
+    to: adminPath("analytics"),
     icon: BarChart3,
   },
   {
     title: "Settings & Global Theme",
     desc: "Control store details, payments, maintenance mode, and Light/Dark theme.",
-    to: "/admin/settings",
+    to: adminPath("settings"),
     icon: Settings,
   },
 ];
@@ -219,7 +220,7 @@ const AdminDashboard = () => {
       <AdminStaggerGrid className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         <AdminStaggerItem>
           <Link
-            to="/admin/cms"
+            to={adminPath("cms")}
             className="rk-admin-card block bg-white border border-[#38131E]/14 rounded-2xl p-4 hover:border-[#D4AF63] hover:shadow-sm"
           >
             <p className="text-[10px] uppercase tracking-[0.18em] text-[#38131E]/65 font-semibold flex items-center gap-1.5">
@@ -233,7 +234,7 @@ const AdminDashboard = () => {
 
         <AdminStaggerItem>
           <Link
-            to="/admin/orders"
+            to={adminPath("orders")}
             className="rk-admin-card block bg-white border border-[#38131E]/14 rounded-2xl p-4 hover:border-[#D4AF63] hover:shadow-sm"
           >
             <p className="text-[10px] uppercase tracking-[0.18em] text-[#38131E]/65 font-semibold flex items-center gap-1.5">
@@ -247,7 +248,7 @@ const AdminDashboard = () => {
 
         <AdminStaggerItem>
           <Link
-            to="/admin/inventory"
+            to={adminPath("inventory")}
             className="rk-admin-card block bg-white border border-[#38131E]/14 rounded-2xl p-4 hover:border-[#D4AF63] hover:shadow-sm"
           >
             <p className="text-[10px] uppercase tracking-[0.18em] text-[#38131E]/65 font-semibold flex items-center gap-1.5">
@@ -261,7 +262,7 @@ const AdminDashboard = () => {
 
         <AdminStaggerItem>
           <Link
-            to="/admin/grievances"
+            to={adminPath("grievances")}
             className="rk-admin-card block bg-white border border-[#38131E]/14 rounded-2xl p-4 hover:border-[#D4AF63] hover:shadow-sm"
           >
             <p className="text-[10px] uppercase tracking-[0.18em] text-[#38131E]/65 font-semibold flex items-center gap-1.5">

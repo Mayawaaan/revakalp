@@ -33,7 +33,7 @@ export function buildOrganizationSchema(origin, settings = {}) {
   const telephone = settings?.phone || "+91-91096-76562";
   const streetAddress =
     settings?.address ||
-    "231-231, Shop No. 2, Dhanwantri Nagar, Rajendra Nagar";
+    "117-B, Rajendra Nagar";
   const url = origin || "https://revakalp.com";
   const logo = resolveAbsoluteUrl(url, "/branding/icons/revakalp-icon-burgundy-on-ivory.svg");
 
@@ -54,6 +54,8 @@ export function buildOrganizationSchema(origin, settings = {}) {
     email,
     telephone,
     priceRange: "₹₹-₹₹₹",
+    hasMap:
+      "https://www.google.com/maps/search/?api=1&query=Revakalp%2C+117-B%2C+Rajendra+Nagar%2C+Indore%2C+Madhya+Pradesh+452012",
     address: {
       "@type": "PostalAddress",
       streetAddress,
@@ -179,12 +181,11 @@ export function buildProductSchema(
           ? "https://schema.org/InStock"
           : "https://schema.org/OutOfStock",
       url: origin ? `${origin}/product/${resolved}` : undefined,
+      // Matches /returns-exchanges: all sales final, no returns or exchanges after delivery
       hasMerchantReturnPolicy: {
         "@type": "MerchantReturnPolicy",
         applicableCountry: "IN",
-        returnPolicyCategory:
-          "https://schema.org/MerchantReturnFiniteReturnWindow",
-        merchantReturnDays: 7,
+        returnPolicyCategory: "https://schema.org/MerchantReturnNotPermitted",
       },
     },
   };

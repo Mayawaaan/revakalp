@@ -9,13 +9,13 @@
 ## Store Identity & Omnichannel Operations
 - Brand: REVAKALP ("Weaving Life Into Time")
 - Established: 2014, Indore, Madhya Pradesh, India
-- Flagship Address: 231-231, Shop No. 2, Dhanwantri Nagar, Rajendra Nagar, Indore, Madhya Pradesh 452012, India
+- Flagship Address: 117-B, Rajendra Nagar, Indore, Madhya Pradesh 452012, India
 - Support Email: contact@revakalp.com
 - Support Phone / WhatsApp: +91 91096-76562
 - Channels: Unified live stock ledger across Web Storefront and Boutique Point of Sale (POS)
-- Payments: Razorpay (UPI, Cards, Netbanking) and Cash on Delivery (when eligible)
+- Payments: Direct Dynamic UPI QR and Cash on Delivery (when eligible)
 - Delivery SLA: Dispatched within 3–5 business days; live status tracking via `/track/:orderId`
-- Return Policy: 7 days from delivery on unworn items with original tags attached and continuous unboxing video verification
+- Return Policy: No returns or exchanges after delivery (all sales final); pre-dispatch cancellations accepted, and damaged/incorrect deliveries reviewed with unboxing video.
 
 ## Category Architecture
 <!-- mode:lehenga-only -->

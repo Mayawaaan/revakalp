@@ -142,7 +142,7 @@ const NAV_LINKS = [
 
 const FOOTER_LINKS = [
   ["/delivery-information", "Delivery"],
-  ["/returns-exchanges", "Returns & Exchanges"],
+  ["/returns-exchanges", "Cancellation & No-Return Policy"],
   ["/privacy-policy", "Privacy Policy"],
   ["/terms-conditions", "Terms & Conditions"],
   ["/grievance-redressal", "Grievance Redressal"],
@@ -182,7 +182,7 @@ function frame(inner, breadcrumbs = []) {
   )}</nav></header>
 ${crumbs}
 <main>${inner}</main>
-<footer><p>Revakalp, 231-231, Shop No. 2, Dhanwantri Nagar, Rajendra Nagar, Indore, Madhya Pradesh 452012 · Mon–Sat 10:30 AM – 8:30 PM · +91 91096-76562 · contact@revakalp.com</p>${linkList(
+<footer><p>Revakalp, 117-B, Rajendra Nagar, Indore, Madhya Pradesh 452012 · Mon–Sat 10:30 AM – 8:30 PM · +91 91096-76562 · contact@revakalp.com</p>${linkList(
     FOOTER_LINKS
   )}</footer>
 </div>`;
@@ -270,7 +270,7 @@ for (const p of products) {
 ${images[0] ? imgTag(abs(images[0]), p.name, img.PRODUCT_HERO_IMAGE) : ""}
 ${p.description ? `<p>${esc(p.description)}</p>` : ""}
 ${p.specs?.care ? `<p>Care: ${esc(p.specs.care)}</p>` : ""}
-<p>Shipped pan-India within 3–5 business days · 7-day returns on unworn pieces · <a href="/contact">Visit or contact our Indore boutique</a></p>`,
+<p>Shipped pan-India within 3–5 business days · All sales final (no returns or exchanges) · AI-enhanced studio imagery; minor variations may occur · <a href="/contact">Visit or contact our Indore boutique</a></p>`,
       [["/", "Home"], ...(catSlug ? [[`/shop/${catSlug}/all`, p.category]] : []), [null, p.name]]
     ),
   });
@@ -359,7 +359,7 @@ const STATIC_PAGES = [
   ["/contact", "Contact Us · Indore Boutique", "Reach Revakalp in Rajendra Nagar, Indore for saree sizing, fabric inquiries, bridal shopping visits, or order support."],
   ["/past-editions", "Past Editions & Sold Archive", "Browse completed single-piece creations and sold-out archival pieces from Revakalp, with links to comparable live silhouettes."],
   ["/delivery-information", "Delivery & Shipping Policy", "Dispatch timelines, Indore local delivery waiver, pan-India shipping fees, and GST tax invoice information from Revakalp."],
-  ["/returns-exchanges", "Returns, Exchanges & Cancellations", "Revakalp 7-day return, exchange, cancellation, and refund policy in line with Consumer Protection (E-Commerce) Rules, 2020."],
+  ["/returns-exchanges", "Cancellation & No-Return Policy", "Revakalp cancellation, all-sales-final no-return/no-exchange policy, and defective delivery review terms in line with Consumer Protection (E-Commerce) Rules, 2020."],
   ["/privacy-policy", "Privacy Policy", "How Revakalp handles and protects personal data under India's Digital Personal Data Protection Act, 2023 (DPDPA) and IT Act rules."],
   ["/terms-conditions", "Terms & Conditions", "Terms of use and sale governing purchases on Revakalp under the Indian Contract Act, IT Act, and Consumer Protection (E-Commerce) Rules, 2020."],
   ["/cookie-policy", "Cookie Policy", "Details on strictly necessary authentication cookies and opt-in storefront analytics storage used on Revakalp."],
@@ -380,7 +380,7 @@ routes.push({
   path: "/faq",
   title: "Frequently Asked Questions",
   description:
-    "Answers about Revakalp saree weaves, handloom checks, Indore boutique hours, 3–5 day shipping, 7-day returns, and COD payments.",
+    "Answers about Revakalp collections, hand-checked quality, Indore boutique hours, 3–5 day shipping, cancellations, and payment options.",
   jsonLd: seo.buildFaqSchema(FAQS),
   body: frame(
     `<h1>Frequently Asked Questions</h1>${FAQS.map((f) => `<h2>${esc(f.q)}</h2><p>${esc(f.a)}</p>`).join("")}`,

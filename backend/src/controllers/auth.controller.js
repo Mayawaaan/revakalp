@@ -457,7 +457,7 @@ export const forgotPassword = async (req, res) => {
       "Warmly,",
       "The Team at Revakalp",
       "Weaving Life Into Time",
-      "231-231, Shop No. 2, Dhanwantri Nagar, Rajendra Nagar, Indore, MP – 452012",
+      "117-B, Rajendra Nagar, Indore, MP – 452012",
     ].join("\n");
 
     const html = `
@@ -539,7 +539,7 @@ export const forgotPassword = async (req, res) => {
               REVAKALP · Indore Store &amp; Online Boutique
             </p>
             <p style="margin: 0;">
-              231-231, Shop No. 2, Dhanwantri Nagar, Rajendra Nagar, Indore, Madhya Pradesh – 452012
+              117-B, Rajendra Nagar, Indore, Madhya Pradesh – 452012
             </p>
           </div>
 

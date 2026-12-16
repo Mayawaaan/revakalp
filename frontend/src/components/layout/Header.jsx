@@ -363,16 +363,6 @@ export default function Header({ tone }) {
                         Wishlist
                       </Link>
 
-                      {user.role === "admin" && (
-                        <Link
-                          to="/admin"
-                          onClick={() => setUserMenuOpen(false)}
-                          className="block px-3 py-2 text-xs uppercase tracking-[0.14em] hover:bg-[#EFE6D5] font-semibold text-[#38131E]"
-                        >
-                          Admin Panel
-                        </Link>
-                      )}
-
                       <button
                         type="button"
                         onClick={handleLogout}

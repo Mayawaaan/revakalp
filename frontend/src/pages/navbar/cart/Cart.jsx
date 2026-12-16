@@ -244,7 +244,7 @@ const Cart = () => {
               </p>
 
               <p className="text-center text-xs text-[#38131E]/75 uppercase tracking-[0.16em] pt-1">
-                Safe Checkout · 7-Day Returns
+                Safe Checkout · Hand-Inspected Before Dispatch
               </p>
             </div>
           </div>

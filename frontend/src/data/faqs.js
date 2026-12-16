@@ -14,19 +14,19 @@ export const FAQS = [
   },
   {
     q: "Can I visit Revakalp in person in Indore?",
-    a: "Yes. Visit our Rajendra Nagar store (231-231, Shop No. 2, Dhanwantri Nagar, Indore 452012) Monday–Saturday, 10:30 AM – 8:30 PM, to compare weaves in daylight and try on stitched silhouettes.",
+    a: "Yes. Visit our Rajendra Nagar store (117-B, Rajendra Nagar, Indore 452012) Monday–Saturday, 10:30 AM – 8:30 PM, to compare weaves in daylight and try on stitched silhouettes.",
   },
   {
     q: "How long does delivery usually take?",
     a: "We usually pack and hand over orders within 3–5 business days. Once shipped, you can follow delivery updates anytime in My Orders.",
   },
   {
-    q: "Can I return or exchange something if it isn't right?",
-    a: "Yes. You can request a return or exchange within 7 days of delivery as long as the item is unworn with original tags still attached and you share a continuous unboxing video.",
+    q: "Do you offer returns or exchanges?",
+    a: "All sales are final — we do not offer returns or exchanges once an order is delivered. You can cancel an order before dispatch by contacting our team, and if a parcel ever arrives damaged, defective, or incorrect, please share a continuous unboxing video with us immediately for review.",
   },
   {
-    q: "Will colors match what I see on my screen?",
-    a: "We photograph pieces as faithfully as possible, though small differences in warmth or tone can happen depending on lighting and screen settings.",
+    q: "Will the actual garment match the product images?",
+    a: "Product visuals on our store are AI-generated studio presentations crafted to preserve the original garment's fabric, color, and detailing as faithfully as possible. Because AI imagery can occasionally introduce subtle inaccuracies, minor variations may appear in the physical piece. You can reach our Indore boutique anytime for live photos or video before ordering.",
   },
   {
     q: "Can I pay Cash on Delivery?",

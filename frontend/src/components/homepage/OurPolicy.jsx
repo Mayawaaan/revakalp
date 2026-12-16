@@ -15,8 +15,8 @@ const OurPolicy = () => {
           : "Free delivery in Indore and on eligible pan-India orders.",
     },
     {
-      title: "7-Day Returns & Exchanges",
-      desc: "7-day returns with original tags and an unboxing video.",
+      title: "Hand-Inspected Quality",
+      desc: "Every garment is checked by hand at our Indore boutique before dispatch.",
     },
     {
       title: "Safe, Simple Checkout",

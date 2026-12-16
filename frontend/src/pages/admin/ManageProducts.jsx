@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   Plus,
   Edit2,
@@ -11,6 +11,9 @@ import {
   Loader2,
   Palette,
   Link2,
+  ChevronLeft,
+  ChevronRight,
+  GripVertical,
 } from "lucide-react";
 import useStore from "../../store/store";
 import AdminModal from "../../components/admin/AdminModal";
@@ -77,8 +80,38 @@ const ManageProducts = () => {
   const [limit, setLimit] = useState(10);
 
   const [form, setForm] = useState(EMPTY_FORM);
-  const [images, setImages] = useState([]);
-  const [existingImages, setExistingImages] = useState([]);
+  const [mediaItems, setMediaItems] = useState([]);
+  const [draggedIndex, setDraggedIndex] = useState(null);
+  const [dragOverIndex, setDragOverIndex] = useState(null);
+  const objectUrlsRef = useRef(new Set());
+
+  const createMediaId = () =>
+    typeof crypto !== "undefined" && typeof crypto.randomUUID === "function"
+      ? crypto.randomUUID()
+      : `media-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+
+  const revokePreviewUrl = useCallback((url) => {
+    if (url && objectUrlsRef.current.has(url)) {
+      URL.revokeObjectURL(url);
+      objectUrlsRef.current.delete(url);
+    }
+  }, []);
+
+  const clearAllMediaItems = useCallback(() => {
+    objectUrlsRef.current.forEach((url) => URL.revokeObjectURL(url));
+    objectUrlsRef.current.clear();
+    setMediaItems([]);
+    setDraggedIndex(null);
+    setDragOverIndex(null);
+  }, []);
+
+  useEffect(() => {
+    const urls = objectUrlsRef.current;
+    return () => {
+      urls.forEach((url) => URL.revokeObjectURL(url));
+      urls.clear();
+    };
+  }, []);
 
   useEffect(() => {
     const timer = setTimeout(() => {
@@ -135,13 +168,45 @@ const ManageProducts = () => {
     const picked = e.target.files;
     if (!picked || picked.length === 0) return;
 
+    const remainingSlots = Math.max(0, 10 - mediaItems.length);
+    if (remainingSlots === 0) {
+      showToast(
+        "Maximum 10 images allowed per product. Remove one to add more.",
+        "error"
+      );
+      e.target.value = "";
+      return;
+    }
+
+    if (picked.length > remainingSlots) {
+      showToast(
+        `You can add up to ${remainingSlots} more image(s) (max 10 total).`,
+        "error"
+      );
+      e.target.value = "";
+      return;
+    }
+
     setOptimizingImages(true);
     try {
-      const { files, optimizedCount } = await prepareImagesForUpload(picked, 10);
-      setImages(files);
+      const { files, optimizedCount } = await prepareImagesForUpload(
+        picked,
+        remainingSlots
+      );
+      const nextItems = files.map((file) => {
+        const previewUrl = URL.createObjectURL(file);
+        objectUrlsRef.current.add(previewUrl);
+        return {
+          id: createMediaId(),
+          kind: "new",
+          file,
+          previewUrl,
+        };
+      });
+      setMediaItems((prev) => [...prev, ...nextItems]);
       if (optimizedCount > 0) {
         showToast(
-          `Prepared ${files.length} image(s) (${optimizedCount} high-res image(s) optimized for fast upload)`,
+          `Added ${files.length} image(s) (${optimizedCount} high-res image(s) optimized for fast upload)`,
           "success"
         );
       }
@@ -153,12 +218,51 @@ const ManageProducts = () => {
     }
   };
 
+  const moveMediaItem = useCallback((fromIdx, toIdx) => {
+    setMediaItems((prev) => {
+      if (
+        !Number.isInteger(fromIdx) ||
+        !Number.isInteger(toIdx) ||
+        fromIdx < 0 ||
+        toIdx < 0 ||
+        fromIdx >= prev.length ||
+        toIdx >= prev.length ||
+        fromIdx === toIdx
+      ) {
+        return prev;
+      }
+      const next = [...prev];
+      const [moved] = next.splice(fromIdx, 1);
+      next.splice(toIdx, 0, moved);
+      return next;
+    });
+  }, []);
+
+  const makeCoverMediaItem = useCallback(
+    (idx) => {
+      moveMediaItem(idx, 0);
+    },
+    [moveMediaItem]
+  );
+
+  const removeMediaItem = useCallback(
+    (id) => {
+      setMediaItems((prev) => {
+        const target = prev.find((item) => item.id === id);
+        if (target?.kind === "new") {
+          revokePreviewUrl(target.previewUrl);
+        }
+        return prev.filter((item) => item.id !== id);
+      });
+    },
+    [revokePreviewUrl]
+  );
+
   const openCreate = () => {
     setEditing(false);
     setActiveProduct(null);
     setForm(EMPTY_FORM);
-    setImages([]);
-    setExistingImages([]);
+    clearAllMediaItems();
     setModalOpen(true);
   };
 
@@ -201,26 +305,46 @@ const ManageProducts = () => {
       specsProvenance: p.specs?.provenance || "",
     });
     // Preserve product images accurately (`product.image` array on backend)
-    setExistingImages(
-      Array.isArray(p.image) ? p.image : Array.isArray(p.images) ? p.images : []
+    clearAllMediaItems();
+    const initialUrls = Array.isArray(p.image)
+      ? p.image
+      : Array.isArray(p.images)
+      ? p.images
+      : [];
+    setMediaItems(
+      initialUrls.filter(Boolean).map((url) => ({
+        id: createMediaId(),
+        kind: "existing",
+        url,
+      }))
     );
-    setImages([]);
     setModalOpen(true);
   };
 
   const closeModal = () => {
     setModalOpen(false);
     setActiveProduct(null);
-    setImages([]);
-    setExistingImages([]);
+    clearAllMediaItems();
   };
 
   const submitForm = async (e) => {
     e.preventDefault();
-    if (!editing && images.length === 0) {
+    if (mediaItems.length === 0) {
       showToast("Please upload at least one product image", "error");
       return;
     }
+
+    const orderedNewFiles = [];
+    const orderedExistingUrls = [];
+    const imageOrder = mediaItems.map((item) => {
+      if (item.kind === "existing") {
+        orderedExistingUrls.push(item.url);
+        return { type: "existing", url: item.url };
+      }
+      const fileIndex = orderedNewFiles.length;
+      orderedNewFiles.push(item.file);
+      return { type: "new", fileIndex };
+    });
 
     const specs = {
       fabric: form.specsFabric.trim(),
@@ -257,8 +381,13 @@ const ManageProducts = () => {
       variantGroup: form.variantGroup.trim(),
       exclusivity: String(form.exclusivity),
       specs: JSON.stringify(specs),
-      images,
-      ...(editing ? { existingImages } : {}),
+      images: orderedNewFiles,
+      ...(editing
+        ? {
+            existingImages: orderedExistingUrls,
+            imageOrder: JSON.stringify(imageOrder),
+          }
+        : {}),
     };
 
     setSaving(true);
@@ -1004,74 +1133,178 @@ const ManageProducts = () => {
 
               {/* Integrated Product Image Manager */}
               <div className="md:col-span-2 space-y-3 p-3.5 rounded-xl bg-[#FBF7EE] border border-[#38131E]/12">
-                <p className="text-[11px] uppercase tracking-[0.18em] text-[#38131E]/75 font-semibold">
-                  Product Imagery
-                </p>
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <p className="text-[11px] uppercase tracking-[0.18em] text-[#38131E]/75 font-semibold">
+                    Product Imagery ({mediaItems.length}/10)
+                  </p>
+                  {mediaItems.length > 0 && (
+                    <p className="text-[11px] text-[#5C4E52]">
+                      Drag to reorder or use arrows · #1 is the cover image
+                    </p>
+                  )}
+                </div>
 
-                {existingImages.length > 0 && (
-                  <div className="flex flex-wrap gap-2.5">
-                    {existingImages.map((url) => (
-                      <div key={url} className="relative group w-20 h-24">
-                        <img
-                          src={url}
-                          alt="Existing product"
-                          className="w-full h-full object-cover rounded-lg border border-[#38131E]/15"
-                        />
-                        <button
-                          type="button"
-                          onClick={() =>
-                            setExistingImages((prev) =>
-                              prev.filter((item) => item !== url)
-                            )
-                          }
-                          aria-label="Remove existing image"
-                          className="absolute -top-1.5 -right-1.5 w-5 h-5 rounded-full bg-red-600 text-white flex items-center justify-center text-xs shadow cursor-pointer"
+                {mediaItems.length > 0 && (
+                  <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3">
+                    {mediaItems.map((item, idx) => {
+                      const src = item.kind === "existing" ? item.url : item.previewUrl;
+                      const alt =
+                        item.kind === "existing"
+                          ? `Product image ${idx + 1}`
+                          : item.file?.name || `New image ${idx + 1}`;
+                      const isDragging = draggedIndex === idx;
+                      const isDragOver = dragOverIndex === idx && draggedIndex !== idx;
+                      const isCover = idx === 0;
+
+                      return (
+                        <div
+                          key={item.id}
+                          draggable
+                          onDragStart={(e) => {
+                            setDraggedIndex(idx);
+                            e.dataTransfer.effectAllowed = "move";
+                            e.dataTransfer.setData("text/plain", String(idx));
+                          }}
+                          onDragOver={(e) => {
+                            e.preventDefault();
+                            e.dataTransfer.dropEffect = "move";
+                            if (dragOverIndex !== idx) {
+                              setDragOverIndex(idx);
+                            }
+                          }}
+                          onDrop={(e) => {
+                            e.preventDefault();
+                            const rawIdx = e.dataTransfer.getData("text/plain");
+                            const sourceIdx =
+                              draggedIndex !== null ? draggedIndex : Number(rawIdx);
+                            moveMediaItem(sourceIdx, idx);
+                            setDraggedIndex(null);
+                            setDragOverIndex(null);
+                          }}
+                          onDragEnd={() => {
+                            setDraggedIndex(null);
+                            setDragOverIndex(null);
+                          }}
+                          className={`group rounded-xl border bg-white p-1.5 transition-all select-none ${
+                            isCover
+                              ? "border-[#D4AF63] shadow-sm"
+                              : "border-[#38131E]/15"
+                          } ${isDragging ? "opacity-50" : ""} ${
+                            isDragOver ? "ring-2 ring-[#D4AF63] scale-[1.02]" : ""
+                          }`}
                         >
-                          <X size={11} />
-                        </button>
-                      </div>
-                    ))}
+                          <div className="relative aspect-[4/5] rounded-lg overflow-hidden bg-[#F7F1E5] cursor-grab active:cursor-grabbing">
+                            <img
+                              src={src}
+                              alt={alt}
+                              draggable={false}
+                              className="w-full h-full object-cover"
+                            />
+
+                            {/* Sequence badge */}
+                            <span
+                              className={`absolute top-1.5 left-1.5 inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold tracking-wide shadow-sm ${
+                                isCover
+                                  ? "bg-[#38131E] text-[#F1D889]"
+                                  : "bg-white/92 text-[#38131E] border border-[#38131E]/15"
+                              }`}
+                            >
+                              {isCover ? "#1 Cover" : idx === 1 ? "#2 Hover" : `#${idx + 1}`}
+                            </span>
+
+                            {/* Drag handle indicator */}
+                            <span
+                              aria-hidden="true"
+                              className="absolute bottom-1.5 right-1.5 w-6 h-6 rounded-md bg-black/45 text-white flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none"
+                            >
+                              <GripVertical size={12} />
+                            </span>
+
+                            {/* Newly queued indicator while editing */}
+                            {editing && item.kind === "new" && (
+                              <span className="absolute bottom-1.5 left-1.5 px-1.5 py-0.5 rounded bg-[#D4AF63] text-[#38131E] text-[9px] font-bold uppercase tracking-wider shadow-sm">
+                                New
+                              </span>
+                            )}
+
+                            {/* Remove image button */}
+                            <button
+                              type="button"
+                              onClick={() => removeMediaItem(item.id)}
+                              aria-label={`Remove image ${idx + 1}`}
+                              className="absolute top-1.5 right-1.5 w-5 h-5 rounded-full bg-red-600/95 hover:bg-red-700 text-white flex items-center justify-center shadow cursor-pointer transition"
+                            >
+                              <X size={11} />
+                            </button>
+                          </div>
+
+                          {/* Sequence controls */}
+                          <div className="flex items-center justify-between gap-1 mt-1.5 pt-1 border-t border-[#38131E]/10">
+                            <button
+                              type="button"
+                              onClick={() => moveMediaItem(idx, idx - 1)}
+                              disabled={idx === 0}
+                              title="Move earlier"
+                              aria-label={`Move image ${idx + 1} left`}
+                              className="p-1 rounded-md text-[#38131E] hover:bg-[#F7F1E5] disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer transition"
+                            >
+                              <ChevronLeft size={14} />
+                            </button>
+
+                            <button
+                              type="button"
+                              onClick={() => makeCoverMediaItem(idx)}
+                              disabled={isCover}
+                              title={isCover ? "Current cover image" : "Set as #1 cover"}
+                              className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold transition ${
+                                isCover
+                                  ? "bg-[#F7F1E5] text-[#8E6A22] cursor-default"
+                                  : "text-[#38131E] hover:bg-[#38131E] hover:text-[#F1D889] cursor-pointer"
+                              }`}
+                            >
+                              <Star size={10} className={isCover ? "fill-[#D4AF63] text-[#D4AF63]" : ""} />
+                              <span>{isCover ? "Cover" : "Set #1"}</span>
+                            </button>
+
+                            <button
+                              type="button"
+                              onClick={() => moveMediaItem(idx, idx + 1)}
+                              disabled={idx === mediaItems.length - 1}
+                              title="Move later"
+                              aria-label={`Move image ${idx + 1} right`}
+                              className="p-1 rounded-md text-[#38131E] hover:bg-[#F7F1E5] disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer transition"
+                            >
+                              <ChevronRight size={14} />
+                            </button>
+                          </div>
+                        </div>
+                      );
+                    })}
                   </div>
                 )}
 
-                {images.length > 0 && (
-                  <div className="flex flex-wrap gap-2.5">
-                    {images.map((file, idx) => (
-                      <div key={`${file.name}-${idx}`} className="relative w-20 h-24">
-                        <img
-                          src={URL.createObjectURL(file)}
-                          alt={file.name}
-                          className="w-full h-full object-cover rounded-lg border border-[#D4AF63]"
-                        />
-                        <button
-                          type="button"
-                          onClick={() =>
-                            setImages((prev) => prev.filter((_, i) => i !== idx))
-                          }
-                          aria-label="Remove queued upload"
-                          className="absolute -top-1.5 -right-1.5 w-5 h-5 rounded-full bg-[#38131E] text-[#F1D889] flex items-center justify-center text-xs shadow cursor-pointer"
-                        >
-                          <X size={11} />
-                        </button>
-                      </div>
-                    ))}
-                  </div>
-                )}
-
-                <label className="flex items-center justify-center gap-2 py-3 px-4 border-2 border-dashed border-[#38131E]/22 rounded-xl cursor-pointer hover:border-[#D4AF63] text-xs font-medium text-[#38131E] transition">
+                <label
+                  className={`flex items-center justify-center gap-2 py-3 px-4 border-2 border-dashed rounded-xl text-xs font-medium transition ${
+                    mediaItems.length >= 10
+                      ? "border-[#38131E]/15 text-[#5C4E52] bg-[#F7F1E5]/60 cursor-not-allowed"
+                      : "border-[#38131E]/22 hover:border-[#D4AF63] text-[#38131E] cursor-pointer"
+                  }`}
+                >
                   {optimizingImages ? <Loader2 size={14} className="animate-spin" /> : <Upload size={14} />}
                   <span>
                     {optimizingImages
                       ? "Validating & optimizing selected images…"
-                      : images.length > 0
-                      ? `${images.length} new image(s) ready — click to replace`
+                      : mediaItems.length >= 10
+                      ? "Maximum 10 images reached — remove one to upload more"
+                      : mediaItems.length > 0
+                      ? `Add more images (${10 - mediaItems.length} slot(s) remaining · max 15 MB each)`
                       : "Upload Product Images (up to 10 files · max 15 MB each)"}
                   </span>
                   <input
                     type="file"
                     multiple
                     accept="image/jpeg,image/jpg,image/png,image/webp,image/avif"
-                    disabled={optimizingImages}
+                    disabled={optimizingImages || mediaItems.length >= 10}
                     onChange={handleImagePick}
                     className="hidden"
                   />

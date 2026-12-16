@@ -10,7 +10,7 @@ const LegalDisclosures = () => {
   const gstin = settings?.gstin?.trim();
   const address =
     settings?.address?.trim() ||
-    "231-231, Shop No. 2, Dhanwantri Nagar, Rajendra Nagar, Indore, Madhya Pradesh – 452012";
+    "117-B, Rajendra Nagar, Indore, Madhya Pradesh – 452012";
   const supportEmail = settings?.supportEmail?.trim() || "contact@revakalp.com";
   const phone = settings?.phone?.trim() || "+91 91096-76562";
   const officerName = settings?.grievanceOfficerName?.trim() || "Anjali Katare";
@@ -27,7 +27,7 @@ const LegalDisclosures = () => {
   const policyLinks = [
     { label: "Privacy Policy (DPDPA 2023)", to: "/privacy-policy" },
     { label: "Terms & Conditions", to: "/terms-conditions" },
-    { label: "Returns, Exchanges & Cancellations", to: "/returns-exchanges" },
+    { label: "Cancellation & No-Return Policy", to: "/returns-exchanges" },
     { label: "Delivery & Shipping Policy", to: "/delivery-information" },
     { label: "Cookie Policy", to: "/cookie-policy" },
     { label: "Grievance Redressal", to: "/grievance-redressal" },

@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import { X, ChevronDown, Heart, ShoppingBag, Search, User as UserIcon, LogOut, Shield } from "lucide-react";
+import { X, ChevronDown, Heart, ShoppingBag, Search, User as UserIcon, LogOut } from "lucide-react";
 import BrandMark from "../brand/BrandMark";
 import useHeritageTraditions from "../../hooks/useHeritageTraditions";
 import {
@@ -327,11 +327,6 @@ export default function MobileNav({
             <>
               <div className="flex items-center justify-between text-sm text-[#38131E] px-1">
                 <span className="font-medium truncate">Hi, {user.fullName}</span>
-                {user.role === "admin" && (
-                  <span className="text-[10px] uppercase tracking-wider px-2 py-0.5 rounded-[2px] bg-[#38131E] text-[#F1D889]">
-                    Admin
-                  </span>
-                )}
               </div>
               <div className="grid grid-cols-2 gap-2">
                 <button
@@ -349,15 +344,6 @@ export default function MobileNav({
                   Orders
                 </button>
               </div>
-              {user.role === "admin" && (
-                <button
-                  type="button"
-                  onClick={() => onNavigate("/admin")}
-                  className="w-full min-h-[44px] flex items-center justify-center gap-2 rounded-[2px] bg-[#38131E]/10 border border-[#38131E]/20 text-[#38131E] text-xs font-semibold uppercase tracking-wider"
-                >
-                  <Shield className="w-3.5 h-3.5" /> Admin Dashboard
-                </button>
-              )}
               <button
                 type="button"
                 onClick={onLogout}

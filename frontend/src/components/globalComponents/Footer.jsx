@@ -167,7 +167,7 @@ export default function Footer() {
               </li>
               <li>
                 <Link to="/returns-exchanges" className="hover:text-[#F1D889] transition-colors">
-                  Returns &amp; Cancellations
+                  Cancellation &amp; No-Return Policy
                 </Link>
               </li>
               <li>

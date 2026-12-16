@@ -21,6 +21,8 @@ export default function Price({
 
   const hasDiscount = computedDiscounted > 0 && computedDiscounted < mrp;
   const savings = hasDiscount ? mrp - computedDiscounted : 0;
+  const discountPct =
+    hasDiscount && mrp > 0 ? Math.round(((mrp - computedDiscounted) / mrp) * 100) : 0;
 
   const sizeMap = {
     sm: "text-[13px] sm:text-sm",
@@ -46,6 +48,7 @@ export default function Price({
         <span className="text-xs font-medium text-[#38131E] bg-[#D4AF63]/25 px-2.5 py-0.5 rounded-full">
           Save {currency}
           {savings.toLocaleString("en-IN")}
+          {discountPct > 0 ? ` (${discountPct}% OFF)` : ""}
         </span>
       )}
     </div>

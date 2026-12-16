@@ -12,7 +12,7 @@ const FAQ = () => {
   useSeoMeta({
     title: "Frequently Asked Questions",
     description:
-      "Answers about Revakalp saree weaves, handloom checks, Indore boutique hours, 3–5 day shipping, 7-day returns, and COD payments.",
+      "Answers about Revakalp collections, hand-checked quality, Indore boutique hours, 3–5 day shipping, cancellations, and payment options.",
     canonicalPath: "/faq",
     jsonLd: faqSchema,
   });
