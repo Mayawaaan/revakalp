@@ -298,12 +298,6 @@ const ProductListPage = () => {
     .replace(/-/g, " ")
     .replace(/\b\w/g, (c) => c.toUpperCase());
 
-  useSeoMeta({
-    title: pageTitle,
-    description: `Browse ${pageTitle} — live inventory from Revakalp's Indore retail boutique.`,
-    canonicalPath: `/shop/${category}/${type}`,
-  });
-
   const normalizedCategorySlug = normalizeSlug(category);
   const isMensEmpty = isEmptyMensCategory(category);
   const isHiddenCategoryInShowcase =
@@ -311,6 +305,15 @@ const ProductListPage = () => {
     normalizedCategorySlug !== "all" &&
     normalizedCategorySlug !== "lehenga" &&
     normalizedCategorySlug !== "lehengas";
+
+  // Hidden (lehenga-only showcase) and "coming soon" categories stay reachable
+  // but out of the index until they have live stock again.
+  useSeoMeta({
+    title: pageTitle,
+    description: `Browse ${pageTitle} — live inventory from Revakalp's Indore retail boutique.`,
+    canonicalPath: `/shop/${category}/${type}`,
+    noindex: isHiddenCategoryInShowcase || isMensEmpty,
+  });
   const categoryOptions = STOREFRONT_LEHENGA_ONLY_MODE
     ? [{ id: "lehenga", label: "Lehengas" }]
     : [

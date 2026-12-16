@@ -14,6 +14,7 @@ import useReducedMotion from "../../components/motion/useReducedMotion";
 import useReveal from "../../components/motion/useReveal";
 import useStore from "../../store/store";
 import { STOREFRONT_LEHENGA_ONLY_MODE } from "../../config/storefrontCategories";
+import { HOME_SEO } from "../../config/seoCopy";
 import {
   buildOrganizationSchema,
   buildWebSiteSchema,
@@ -34,12 +35,8 @@ const Home = () => {
   }, [settings]);
 
   useSeoMeta({
-    title: STOREFRONT_LEHENGA_ONLY_MODE
-      ? "Weaving Life Into Time · Bridal & Celebration Lehengas"
-      : "Weaving Life Into Time · Sarees, Lehengas & Indian Textiles",
-    description: STOREFRONT_LEHENGA_ONLY_MODE
-      ? "Shop Revakalp Indore — curated bridal and celebration lehengas available online and in store."
-      : "Shop Revakalp Indore — curated Indian handloom sarees (Maheshwari, Banarasi, Chanderi, Kanjivaram, Paithani), bridal lehengas, Indo-Western wear, and printed tees.",
+    title: HOME_SEO.title,
+    description: HOME_SEO.description,
     canonicalPath: "/",
     ogImage: "/branding/social/revakalp-open-graph-1200x630.png",
     jsonLd: homeJsonLd,

@@ -1,6 +1,9 @@
 import { useEffect } from "react";
-
-const DEFAULT_OG_IMAGE = "/branding/social/revakalp-open-graph-1200x630.png";
+import {
+  BRAND_DESCRIPTION,
+  DEFAULT_DESCRIPTION,
+  DEFAULT_OG_IMAGE,
+} from "../config/seoCopy";
 const DEFAULT_KEYWORDS =
   "Revakalp, Indian sarees online, Indore saree boutique, Maheshwari silk saree, Banarasi saree, Chanderi saree, bridal lehenga, Indo-Western wear, handloom sarees India";
 
@@ -17,7 +20,7 @@ function upsertMeta(attrName, attrValue, content) {
   return { el, prev };
 }
 
-function resolveAbsoluteUrl(origin, pathOrUrl = DEFAULT_OG_IMAGE) {
+export function resolveAbsoluteUrl(origin, pathOrUrl = DEFAULT_OG_IMAGE) {
   if (!pathOrUrl) return origin ? `${origin}${DEFAULT_OG_IMAGE}` : DEFAULT_OG_IMAGE;
   if (/^https?:\/\//i.test(pathOrUrl)) return pathOrUrl;
   if (!origin) return pathOrUrl;
@@ -42,8 +45,7 @@ export function buildOrganizationSchema(origin, settings = {}) {
     url,
     logo,
     image: resolveAbsoluteUrl(url, DEFAULT_OG_IMAGE),
-    description:
-      "Revakalp is an Indore boutique and pan-India online storefront curated by Anjali Katare since 2014, offering regional Indian handloom sarees, bridal lehengas, Indo-Western silhouettes, and everyday printed tees.",
+    description: BRAND_DESCRIPTION,
     foundingDate: "2014",
     founder: {
       "@type": "Person",
@@ -128,6 +130,67 @@ export function buildBreadcrumbSchema(origin, items = []) {
 }
 
 /**
+ * Product + Offer structured data from the same fields the product page shows.
+ * Shared by ProductDetailsPage and the build-time prerender so both emit identical facts.
+ */
+export function buildProductSchema(
+  origin,
+  product,
+  { images = [], availableStock = 0, effectivePrice, reviews = [] } = {}
+) {
+  if (!product) return null;
+  const resolved = product._id || product.id;
+  const reviewList = Array.isArray(reviews) ? reviews : [];
+  const ratedCount = reviewList.length;
+  const avgRating =
+    ratedCount > 0
+      ? (
+          reviewList.reduce((acc, r) => acc + Number(r?.rating || 0), 0) /
+          ratedCount
+        ).toFixed(1)
+      : null;
+  const absoluteImages = images.map((img) => resolveAbsoluteUrl(origin, img));
+
+  return {
+    "@context": "https://schema.org",
+    "@type": "Product",
+    name: product.name,
+    description: product.description || undefined,
+    image: absoluteImages.length ? absoluteImages : undefined,
+    sku: product.code || product.sku || resolved,
+    category: product.category || undefined,
+    brand: { "@type": "Brand", name: "REVAKALP" },
+    ...(avgRating
+      ? {
+          aggregateRating: {
+            "@type": "AggregateRating",
+            ratingValue: avgRating,
+            reviewCount: ratedCount,
+          },
+        }
+      : {}),
+    offers: {
+      "@type": "Offer",
+      priceCurrency: "INR",
+      price: effectivePrice,
+      itemCondition: "https://schema.org/NewCondition",
+      availability:
+        availableStock > 0
+          ? "https://schema.org/InStock"
+          : "https://schema.org/OutOfStock",
+      url: origin ? `${origin}/product/${resolved}` : undefined,
+      hasMerchantReturnPolicy: {
+        "@type": "MerchantReturnPolicy",
+        applicableCountry: "IN",
+        returnPolicyCategory:
+          "https://schema.org/MerchantReturnFiniteReturnWindow",
+        merchantReturnDays: 7,
+      },
+    },
+  };
+}
+
+/**
  * Sets document title, meta description, keywords, robots, canonical URL,
  * Open Graph / Twitter social cards, and single or graph JSON-LD structured data.
  */
@@ -157,9 +220,7 @@ export function useSeoMeta({
       ? resolveAbsoluteUrl(origin, canonicalPath)
       : window.location?.href || origin;
     const resolvedImage = resolveAbsoluteUrl(origin, ogImage || DEFAULT_OG_IMAGE);
-    const resolvedDesc =
-      description ||
-      "Revakalp — Curated Indian handloom sarees, bridal lehengas, Indo-Western styles, and everyday printed tees from our Indore boutique.";
+    const resolvedDesc = description || DEFAULT_DESCRIPTION;
 
     const updates = [
       upsertMeta("name", "description", resolvedDesc),

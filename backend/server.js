@@ -237,8 +237,24 @@ app.use("/api", (req, res) => {
   res.status(404).json({ message: "Not found" });
 });
 
-// Storefront: static assets + single-page-app fallback for client-side routes
+// Storefront: static assets + single-page-app fallback for client-side routes.
+// Mirrors frontend/public/.htaccess: prerendered pages in dist/_pages, the app
+// shell for client-only routes, and a real 404 (that still boots the app) otherwise.
 if (fs.existsSync(frontendIndex)) {
+  const pagesDir = path.join(frontendDist, "_pages");
+  const appShell = path.join(frontendDist, "app-shell.html");
+  const notFoundPage = path.join(frontendDist, "404.html");
+  const CLIENT_ONLY_ROUTE =
+    /^\/(?:(?:shop|cart|place-order|order-success|orders|my-profile|wishlist|login|signup|forgot-password|reset-password|explore-jobs|shipping-policy|cancellation-refund-policy)\/?$|(?:product|shop|track)\/)/;
+
+  // The prerender folder is an implementation detail, never a public URL
+  app.use((req, res, next) => {
+    if (/^\/+_pages(?:\/|$)/.test(req.path)) {
+      return res.status(404).json({ message: "Not found" });
+    }
+    return next();
+  });
+
   app.use(
     express.static(frontendDist, {
       index: false,
@@ -257,7 +273,30 @@ if (fs.existsSync(frontendIndex)) {
   app.use((req, res, next) => {
     if (req.method !== "GET" && req.method !== "HEAD") return next();
     res.setHeader("Cache-Control", "no-cache");
-    return res.sendFile(frontendIndex);
+
+    if (req.path === "/") return res.sendFile(frontendIndex);
+    if (req.path === "/textile-atlas") return res.redirect(301, "/heritage");
+    if (req.path.length > 1 && req.path.endsWith("/")) {
+      const query = req.originalUrl.slice(req.path.length);
+      return res.redirect(301, req.path.replace(/\/+$/, "") + query);
+    }
+
+    let relative = "";
+    try {
+      relative = decodeURIComponent(req.path).replace(/^\/+/, "");
+    } catch {
+      relative = "";
+    }
+    const prerendered = path.resolve(pagesDir, `${relative}.html`);
+    if (prerendered.startsWith(pagesDir + path.sep) && fs.existsSync(prerendered)) {
+      return res.sendFile(prerendered);
+    }
+
+    const hasShell = fs.existsSync(appShell);
+    if (CLIENT_ONLY_ROUTE.test(req.path) || !hasShell) {
+      return res.sendFile(hasShell ? appShell : frontendIndex);
+    }
+    return res.status(404).sendFile(fs.existsSync(notFoundPage) ? notFoundPage : appShell);
   });
 } else {
   console.warn(

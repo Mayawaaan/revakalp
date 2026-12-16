@@ -1,0 +1,328 @@
+{
+  "ledger_version": "1.0.0",
+  "suite_version": "3.3.0",
+  "created_at": "2026-12-16T13:29:28Z",
+  "request": {
+    "summary": "Broad SEO/AEO/GEO assessment of revakalp.com with an approval-ready action plan",
+    "mode": "broad",
+    "authorized_boundary": "Read-only audit, live public fetches, and private local work documents; no site code changes, deploys, or provider mutations"
+  },
+  "overall_state": "blocked",
+  "skills": [
+    {
+      "skill": "ai-search-research",
+      "state": "blocked",
+      "reason": "Formal AI-search evidence",
+      "evidence_refs": [],
+      "output_refs": [],
+      "blocker": "No AI-engine observation access or authorized research budget; owner positioning decision D1 pending",
+      "owner_decision_ref": null
+    },
+    {
+      "skill": "seo-aeo",
+      "state": "blocked",
+      "reason": "Depends on Research Pack",
+      "evidence_refs": [],
+      "output_refs": [],
+      "blocker": "Requires pinned Research Pack from ai-search-research",
+      "owner_decision_ref": null
+    },
+    {
+      "skill": "seo-geo",
+      "state": "blocked",
+      "reason": "Depends on Research Pack",
+      "evidence_refs": [],
+      "output_refs": [],
+      "blocker": "Requires pinned Research Pack; entity mismatch recorded informally as finding I2",
+      "owner_decision_ref": null
+    },
+    {
+      "skill": "ai-visibility-monitor",
+      "state": "blocked",
+      "reason": "Depends on frozen Query Corpus",
+      "evidence_refs": [],
+      "output_refs": [],
+      "blocker": "No Query Corpus/Research Pack or engine access",
+      "owner_decision_ref": null
+    },
+    {
+      "skill": "seo",
+      "state": "completed",
+      "reason": "Router intake, coverage, synthesis",
+      "evidence_refs": [
+        "audit-findings.md"
+      ],
+      "output_refs": [
+        "delivery-summary.md"
+      ],
+      "blocker": null,
+      "owner_decision_ref": null
+    },
+    {
+      "skill": "seo-action-plan",
+      "state": "completed",
+      "reason": "Approval-ready actions with acceptance and rollback",
+      "evidence_refs": [
+        "audit-findings.md"
+      ],
+      "output_refs": [
+        "action-plan.md"
+      ],
+      "blocker": null,
+      "owner_decision_ref": null
+    },
+    {
+      "skill": "seo-agentic",
+      "state": "not-applicable",
+      "reason": "Discovery is the bottleneck; agent task completion not in requested scope; checkout auth-gated",
+      "evidence_refs": [],
+      "output_refs": [],
+      "blocker": null,
+      "owner_decision_ref": null
+    },
+    {
+      "skill": "seo-architecture",
+      "state": "completed",
+      "reason": "Route list, aliases, duplicate /textile-atlas, hidden categories; no crawl graph",
+      "evidence_refs": [
+        "audit-findings.md#i3"
+      ],
+      "output_refs": [
+        "audit-findings.md"
+      ],
+      "blocker": null,
+      "owner_decision_ref": null
+    },
+    {
+      "skill": "seo-authority",
+      "state": "blocked",
+      "reason": "Needs link data",
+      "evidence_refs": [],
+      "output_refs": [],
+      "blocker": "No backlink/referring-domain dataset available",
+      "owner_decision_ref": null
+    },
+    {
+      "skill": "seo-audit",
+      "state": "completed",
+      "reason": "Multi-lane read-only assessment",
+      "evidence_refs": [
+        "audit-findings.md"
+      ],
+      "output_refs": [
+        "audit-findings.md"
+      ],
+      "blocker": null,
+      "owner_decision_ref": null
+    },
+    {
+      "skill": "seo-commerce",
+      "state": "completed",
+      "reason": "77 active lehenga products; schema gaps; no merchant feed",
+      "evidence_refs": [
+        "audit-findings.md#m1"
+      ],
+      "output_refs": [
+        "action-plan.md"
+      ],
+      "blocker": null,
+      "owner_decision_ref": null
+    },
+    {
+      "skill": "seo-competitor-pages",
+      "state": "not-applicable",
+      "reason": "No comparison or alternative pages exist or were requested",
+      "evidence_refs": [],
+      "output_refs": [],
+      "blocker": null,
+      "owner_decision_ref": null
+    },
+    {
+      "skill": "seo-content",
+      "state": "completed",
+      "reason": "Positioning vs catalog mismatch; category copy gap",
+      "evidence_refs": [
+        "audit-findings.md#i2"
+      ],
+      "output_refs": [
+        "action-plan.md"
+      ],
+      "blocker": null,
+      "owner_decision_ref": null
+    },
+    {
+      "skill": "seo-hreflang",
+      "state": "not-applicable",
+      "reason": "Single en-IN locale, no alternates",
+      "evidence_refs": [],
+      "output_refs": [],
+      "blocker": null,
+      "owner_decision_ref": null
+    },
+    {
+      "skill": "seo-images",
+      "state": "completed",
+      "reason": "27 storefront img tags all carry alt; OG image resolves",
+      "evidence_refs": [
+        "audit-findings.md"
+      ],
+      "output_refs": [
+        "audit-findings.md"
+      ],
+      "blocker": null,
+      "owner_decision_ref": null
+    },
+    {
+      "skill": "seo-local",
+      "state": "completed",
+      "reason": "On-site NAP consistency checked; GBP not accessible (limitation)",
+      "evidence_refs": [
+        "audit-findings.md"
+      ],
+      "output_refs": [
+        "action-plan.md"
+      ],
+      "blocker": null,
+      "owner_decision_ref": null
+    },
+    {
+      "skill": "seo-news-discover",
+      "state": "not-applicable",
+      "reason": "No news or article publishing",
+      "evidence_refs": [],
+      "output_refs": [],
+      "blocker": null,
+      "owner_decision_ref": null
+    },
+    {
+      "skill": "seo-page",
+      "state": "completed",
+      "reason": "Home/product/category/heritage templates title-meta-canonical review",
+      "evidence_refs": [
+        "audit-findings.md"
+      ],
+      "output_refs": [
+        "audit-findings.md"
+      ],
+      "blocker": null,
+      "owner_decision_ref": null
+    },
+    {
+      "skill": "seo-plan",
+      "state": "completed",
+      "reason": "Three-phase sequencing with dependencies",
+      "evidence_refs": [
+        "audit-findings.md"
+      ],
+      "output_refs": [
+        "action-plan.md"
+      ],
+      "blocker": null,
+      "owner_decision_ref": null
+    },
+    {
+      "skill": "seo-programmatic",
+      "state": "completed",
+      "reason": "29 heritage + 77 product template pages evaluated for prerender/index control",
+      "evidence_refs": [
+        "audit-findings.md"
+      ],
+      "output_refs": [
+        "action-plan.md"
+      ],
+      "blocker": null,
+      "owner_decision_ref": null
+    },
+    {
+      "skill": "seo-research",
+      "state": "completed",
+      "reason": "Qualitative query families and page ownership; volumes unverified",
+      "evidence_refs": [
+        "audit-findings.md"
+      ],
+      "output_refs": [
+        "audit-findings.md"
+      ],
+      "blocker": null,
+      "owner_decision_ref": null
+    },
+    {
+      "skill": "seo-performance",
+      "state": "blocked",
+      "reason": "Needs first-party data",
+      "evidence_refs": [],
+      "output_refs": [],
+      "blocker": "No Google Search Console, Bing Webmaster Tools, GA4 or CWV field access",
+      "owner_decision_ref": null
+    },
+    {
+      "skill": "seo-schema",
+      "state": "completed",
+      "reason": "Product/Offer/Return/Breadcrumb/Organization/WebSite reviewed from source",
+      "evidence_refs": [
+        "audit-findings.md#m1"
+      ],
+      "output_refs": [
+        "audit-findings.md"
+      ],
+      "blocker": null,
+      "owner_decision_ref": null
+    },
+    {
+      "skill": "seo-sitemap",
+      "state": "completed",
+      "reason": "Live sitemap HTML on apex; Render sitemap wrong host; inventory filter",
+      "evidence_refs": [
+        "audit-findings.md#c1"
+      ],
+      "output_refs": [
+        "audit-findings.md"
+      ],
+      "blocker": null,
+      "owner_decision_ref": null
+    },
+    {
+      "skill": "seo-technical",
+      "state": "completed",
+      "reason": "Live no-JS fetches; .htaccess, robots, canonical, soft-404, www host",
+      "evidence_refs": [
+        "audit-findings.md#c2"
+      ],
+      "output_refs": [
+        "audit-findings.md"
+      ],
+      "blocker": null,
+      "owner_decision_ref": null
+    },
+    {
+      "skill": "seo-video",
+      "state": "not-applicable",
+      "reason": "No video content or players in storefront source",
+      "evidence_refs": [],
+      "output_refs": [],
+      "blocker": null,
+      "owner_decision_ref": null
+    },
+    {
+      "skill": "optimise-seo",
+      "state": "completed",
+      "reason": "Phase 1 + B1/B2 implemented locally and accepted; release not authorized",
+      "evidence_refs": [
+        "implementation.md#local-acceptance-2026-12-16"
+      ],
+      "output_refs": [
+        "implementation.md"
+      ],
+      "blocker": null,
+      "owner_decision_ref": null
+    }
+  ],
+  "coverage_summary": "16 completed (incl. local implementation), 6 blocked (data access), 5 not applicable; release/provider ops not authorized",
+  "limitations": [
+    "No GSC/Bing/GA4/CWV data",
+    "No AI-engine observations or Research Pack",
+    "No backlink or GBP access",
+    "Rendered DOM reviewed from source, not headless render",
+    "Release to Hostinger/Render and Search Console submission not authorized; .htaccess unverified on LiteSpeed"
+  ]
+}

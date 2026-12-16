@@ -1,6 +1,10 @@
 # REVAKALP — Extended Store & 29-State Indian Handloom Manifest
 
 > Complete machine-readable overview of Revakalp's Indore retail & D2C storefront, quality checks, shipping & return policies, and all 29 regional saree heritage dossiers.
+<!-- mode:lehenga-only -->
+
+> Current catalog: bridal and celebration lehengas only. The regional handloom saree collection returns soon, once new product photography is complete.
+<!-- /mode -->
 
 ## Store Identity & Omnichannel Operations
 - Brand: REVAKALP ("Weaving Life Into Time")
@@ -14,11 +18,17 @@
 - Return Policy: 7 days from delivery on unworn items with original tags attached and continuous unboxing video verification
 
 ## Category Architecture
+<!-- mode:lehenga-only -->
+1. Lehengas (`/shop/lehenga/all`): Bridal, sangeet, and celebration lehengas — currently the only live category.
+2. Sarees, Indo-Western, Printed Tees and the Men's Section: temporarily paused; they return as new collections are photographed.
+<!-- /mode -->
+<!-- mode:full -->
 1. Sarees (`/shop/saree`, `/shop/saree/all`): Silk, cotton, organza, zari, handloom & festive drapes.
 2. Lehengas (`/shop/lehenga/all`): Bridal, sangeet, and celebration lehengas.
 3. Indo-Western (`/shop/indo-western/all`): Contemporary silhouettes, cape sets, and festive fusion pieces.
 4. Printed Tees (`/shop/printed-tees/all`): Everyday graphic & comfort cotton tees.
 5. Men's Section (`/shop/suit/all`, `/shop/kurta/all`, `/shop/jodhpuri/all`): Currently marked Coming Soon.
+<!-- /mode -->
 
 ## 29-State Indian Textile Heritage Guides (`/heritage/:slug`)
 - Madhya Pradesh — [Maheshwari Silk-Cotton](https://revakalp.com/heritage/maheshwari)

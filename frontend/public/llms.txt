@@ -1,6 +1,11 @@
 # REVAKALP
 
+<!-- mode:lehenga-only -->
+> Revakalp is an Indian ethnic wear boutique founded in 2014 in Indore, Madhya Pradesh. It currently sells curated bridal and celebration lehengas online and in-store; its regional handloom saree collection returns soon.
+<!-- /mode -->
+<!-- mode:full -->
 > Revakalp is an Indian ethnic and contemporary clothing boutique founded in 2014 in Indore, Madhya Pradesh, offering curated regional handloom sarees, bridal lehengas, Indo-Western outfits, and everyday printed tees online and in-store.
+<!-- /mode -->
 
 ## Brand & Boutique Facts
 - Legal Trade Name: Revakalp (Founder: Anjali Katare)
@@ -10,12 +15,18 @@
 - Fulfillment: Pan-India shipping (dispatched within 3–5 business days) and Indore retail store fulfillment
 
 ## Shop Collections
+<!-- mode:lehenga-only -->
+- [Lehengas](https://revakalp.com/shop/lehenga/all): Bridal and celebration lehengas — the full live catalog.
+- Sarees, Indo-Western and Printed Tees are paused while new collections are photographed; the Textile Atlas below documents the regional saree traditions behind the upcoming collection.
+<!-- /mode -->
+<!-- mode:full -->
 - [All Collections](https://revakalp.com/shop): Curated ethnic and contemporary edits available in store and online.
 - [Sarees Overview](https://revakalp.com/shop/saree): Browse regional weaves including Maheshwari, Chanderi, Banarasi, Kanjivaram, Paithani, and Pashmina.
 - [All Sarees Catalog](https://revakalp.com/shop/saree/all): Complete in-stock saree selection.
 - [Lehengas](https://revakalp.com/shop/lehenga/all): Bridal and celebration lehengas.
 - [Indo-Western](https://revakalp.com/shop/indo-western/all): Fusion silhouettes, drape skirts, and structured festive sets.
 - [Printed Tees](https://revakalp.com/shop/printed-tees/all): Relaxed cotton graphic tees for everyday wear.
+<!-- /mode -->
 
 ## Indian Textile Atlas (29 State Saree Dossiers)
 - [29-State Heritage Atlas & 3D Weave Explorer](https://revakalp.com/heritage): Official Survey of India map paired with detailed state weaving histories and real-time 3D cloth drape studies.

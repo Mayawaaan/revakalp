@@ -19,7 +19,7 @@ import EditorialButton from "../../components/ui/EditorialButton";
 import EmptyState from "../../components/ui/EmptyState";
 import RelatedProducts from "../../components/products/RelatedProducts";
 import Reviews from "../../components/reviews/Reviews";
-import { buildBreadcrumbSchema, useSeoMeta } from "../../utils/seo";
+import { buildBreadcrumbSchema, buildProductSchema, useSeoMeta } from "../../utils/seo";
 import { trackEvent } from "../../utils/analytics";
 import { getEffectivePrice, matchesCategory } from "../../config/storefrontCategories";
 import { findTraditionForProduct } from "../../data/heritageTraditions";
@@ -124,55 +124,13 @@ const ProductDetailsPage = () => {
   const seoJsonLd = useMemo(() => {
     if (!product) return null;
     const resolved = product._id || product.id;
-    const effective = getEffectivePrice(product);
     const origin = typeof window !== "undefined" ? window.location.origin : "";
-    const reviewList = Array.isArray(reviews) ? reviews : [];
-    const ratedCount = reviewList.length;
-    const avgRating =
-      ratedCount > 0
-        ? (
-            reviewList.reduce((acc, r) => acc + Number(r?.rating || 0), 0) /
-            ratedCount
-          ).toFixed(1)
-        : null;
-
-    const productSchema = {
-      "@context": "https://schema.org",
-      "@type": "Product",
-      name: product.name,
-      description: product.description || undefined,
-      image: images.length ? images : undefined,
-      sku: product.code || product.sku || resolved,
-      category: product.category || undefined,
-      brand: { "@type": "Brand", name: "REVAKALP" },
-      ...(avgRating
-        ? {
-            aggregateRating: {
-              "@type": "AggregateRating",
-              ratingValue: avgRating,
-              reviewCount: ratedCount,
-            },
-          }
-        : {}),
-      offers: {
-        "@type": "Offer",
-        priceCurrency: "INR",
-        price: effective,
-        itemCondition: "https://schema.org/NewCondition",
-        availability:
-          availableStock > 0
-            ? "https://schema.org/InStock"
-            : "https://schema.org/OutOfStock",
-        url: origin ? `${origin}/product/${resolved}` : undefined,
-        hasMerchantReturnPolicy: {
-          "@type": "MerchantReturnPolicy",
-          applicableCountry: "IN",
-          returnPolicyCategory:
-            "https://schema.org/MerchantReturnFiniteReturnWindow",
-          merchantReturnDays: 7,
-        },
-      },
-    };
+    const productSchema = buildProductSchema(origin, product, {
+      images,
+      availableStock,
+      effectivePrice: getEffectivePrice(product),
+      reviews,
+    });
 
     return [
       productSchema,
@@ -299,7 +257,6 @@ const ProductDetailsPage = () => {
 
   const numericStock = availableStock;
   const isOutOfStock = numericStock <= 0;
-  const isOnePiece = numericStock === 1;
   const activeImage = images[activeIndex] || images[0] || "";
 
   const isWishlisted = wishlist?.items?.some(
@@ -316,9 +273,21 @@ const ProductDetailsPage = () => {
         ).toFixed(1)
       : null;
 
-  const badgeText =
+  const mrp = Number(price) || 0;
+  const rawDiscounted = Number(discountedPrice);
+  const effectiveDiscountPct =
     Number(discount) > 0
-      ? `${Math.round(discount)}% OFF`
+      ? Math.round(Number(discount))
+      : Number.isFinite(rawDiscounted) &&
+          rawDiscounted > 0 &&
+          rawDiscounted < mrp &&
+          mrp > 0
+      ? Math.round(((mrp - rawDiscounted) / mrp) * 100)
+      : 0;
+
+  const badgeText =
+    effectiveDiscountPct > 0
+      ? `${effectiveDiscountPct}% OFF`
       : bestseller
       ? "Bestseller"
       : exclusivity && String(exclusivity).toLowerCase() !== "false"
@@ -364,9 +333,9 @@ const ProductDetailsPage = () => {
       cart?.find((i) => i._id === resolvedId && i.size === sizeToUse)?.quantity || 0;
     if (existingQty + quantity > numericStock) {
       showToast(
-        isOnePiece
-          ? "Only one piece of this creation is available"
-          : `Only ${numericStock} available in stock`,
+        existingQty > 0
+          ? "Maximum available quantity is already in your bag"
+          : "Requested quantity is currently unavailable",
         "error"
       );
       return;
@@ -564,13 +533,7 @@ const ProductDetailsPage = () => {
                     isOutOfStock ? "text-red-700" : "text-[#38131E]"
                   }`}
                 >
-                  {isOutOfStock
-                    ? "Out of Stock"
-                    : isOnePiece
-                    ? "Only 1 piece left"
-                    : numericStock <= 5
-                    ? `Only ${numericStock} left`
-                    : "In Stock"}
+                  {isOutOfStock ? "Out of Stock" : "In Stock"}
                 </span>
               </div>
             </div>

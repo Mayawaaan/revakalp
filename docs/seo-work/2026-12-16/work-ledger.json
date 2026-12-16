@@ -1,0 +1,42 @@
+{
+  "ledger_version": "1.0.0",
+  "title": "Revakalp SEO audit 2026-12-16",
+  "steps": [
+    {
+      "id": "summary",
+      "path": "delivery-summary.md",
+      "title": "Delivery summary",
+      "status": "completed",
+      "owner": "seo router",
+      "outcome": "Blocked on owner decisions and data access",
+      "sha256": "b92fb09846878b6ea8d29df31a42c8f0380c988cfe090dd7850272bd3d3b8c86"
+    },
+    {
+      "id": "audit",
+      "path": "audit-findings.md",
+      "title": "Audit findings",
+      "status": "completed",
+      "owner": "seo router",
+      "outcome": "2 critical, 6 important, 4 minor findings",
+      "sha256": "6e3f748757a1654f85af1694c12949246c07e6071688ddf33db9864ef24c8342"
+    },
+    {
+      "id": "implementation",
+      "path": "implementation.md",
+      "title": "Implementation receipt and local acceptance",
+      "status": "completed",
+      "owner": "seo router",
+      "outcome": "implemented-locally; 0 validator errors; tests 30/30",
+      "sha256": "f63fe1fb4d06c91c4f7ad1437ff375934532a4951cbf678f29d2695f0274fc15"
+    },
+    {
+      "id": "plan",
+      "path": "action-plan.md",
+      "title": "Action plan and decision record",
+      "status": "provisional",
+      "owner": "site owner",
+      "outcome": "D1+D2 decided; Phase 1 done locally; release, A2, Phase 2 B3/B4 and Phase 3 open",
+      "sha256": "1d45d3acee66c57ad70bed25f821ed9fd835f9df90a8d6a55d1dc0a83d94b0c5"
+    }
+  ]
+}

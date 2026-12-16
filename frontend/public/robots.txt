@@ -1,13 +1,13 @@
 # Revakalp Crawler & AI Search Policy
+# AI search & retrieval crawlers are welcome. They are named in the same group as "*"
+# because a crawler obeys only the most specific group that names it: a separate
+# Allow-only group would lift the account/checkout rules below for that bot.
 User-agent: *
+User-agent: OAI-SearchBot
+User-agent: PerplexityBot
+User-agent: ClaudeBot
+User-agent: Google-Extended
 Allow: /
-Allow: /shop
-Allow: /product/
-Allow: /heritage
-Allow: /textile-atlas
-Allow: /about
-Allow: /contact
-Allow: /faq
 
 # Exclude transactional, account, and admin paths from indexing
 Disallow: /admin
@@ -29,24 +29,5 @@ Disallow: /*?*sort=
 Disallow: /*?*maxPrice=
 Disallow: /*?*inStock=
 
-# Explicitly welcome AI search & retrieval crawlers for GEO citations
-User-agent: OAI-SearchBot
-Allow: /
-Allow: /llms.txt
-Allow: /llms-full.txt
-
-User-agent: PerplexityBot
-Allow: /
-Allow: /llms.txt
-Allow: /llms-full.txt
-
-User-agent: ClaudeBot
-Allow: /
-Allow: /llms.txt
-Allow: /llms-full.txt
-
-User-agent: Google-Extended
-Allow: /
-
-# Reference sitemap & AI manifest
+# Site guide for LLMs: https://revakalp.com/llms.txt (extended: /llms-full.txt)
 Sitemap: https://revakalp.com/sitemap.xml
