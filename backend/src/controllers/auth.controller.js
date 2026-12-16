@@ -31,17 +31,19 @@ const hashToken = (token) =>
 
 const isCrossSiteHttps = (res) =>
   process.env.NODE_ENV === "production" ||
+  Boolean(process.env.RENDER) ||
   res?.req?.secure === true ||
   res?.req?.headers?.["x-forwarded-proto"] === "https";
 
-// Storefront and API are served from the same domain (revakalp.com), so "lax"
-// is the right default. Set COOKIE_SAMESITE=none only if the API is ever moved
-// to a different site than the storefront.
+// Frontend (Hostinger revakalp.com) calls the backend on Render
+// (revakalp-2461.onrender.com), so Render defaults to SameSite=None over HTTPS.
+// Set COOKIE_SAMESITE=lax if both are ever served from the exact same host.
 const getSameSite = (secure) => {
   const configured = String(process.env.COOKIE_SAMESITE || "").trim().toLowerCase();
   if (configured === "none") return secure ? "none" : "lax";
   if (configured === "strict") return "strict";
-  return "lax";
+  if (configured === "lax") return "lax";
+  return secure && Boolean(process.env.RENDER) ? "none" : "lax";
 };
 
 // 15-second in-memory grace window so simultaneous concurrent requests using an
