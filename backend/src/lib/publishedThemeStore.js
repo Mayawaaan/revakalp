@@ -49,6 +49,16 @@ export function writePublishedTheme({ themeScheme, themeMode }) {
   });
   if (!sanitized) return null;
 
+  const existing = readPublishedTheme();
+  if (
+    existing &&
+    existing.themeScheme === sanitized.themeScheme &&
+    existing.themeMode === sanitized.themeMode &&
+    fs.existsSync(CACHE_FILE)
+  ) {
+    return existing;
+  }
+
   memoryTheme = sanitized;
 
   try {

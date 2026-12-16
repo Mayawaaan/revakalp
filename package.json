@@ -4,9 +4,9 @@
   "description": "Revakalp storefront and API, served together from revakalp.com",
   "main": "backend/server.js",
   "scripts": {
-    "dev": "npm run dev:local",
-    "dev:local": "concurrently \"nodemon backend/server.js\" \"npm run dev --prefix frontend\" \"cd ml && venv\\Scripts\\uvicorn.exe main:app\"",
-    "dev:web": "concurrently \"nodemon backend/server.js\" \"npm run dev --prefix frontend\"",
+    "dev": "node -e \"if(process.env.RENDER||process.env.NODE_ENV==='production'){import('./backend/server.js')}else{import('child_process').then(({spawn})=>{const c=spawn('npm',['run','dev:local'],{stdio:'inherit',shell:true});c.on('exit',code=>process.exit(code??0));})}\"",
+    "dev:local": "concurrently \"nodemon --watch backend --ignore data/ --ignore uploads/ backend/server.js\" \"npm run dev --prefix frontend\" \"cd ml && venv\\\\Scripts\\\\uvicorn.exe main:app\"",
+    "dev:web": "concurrently \"nodemon --watch backend --ignore data/ --ignore uploads/ backend/server.js\" \"npm run dev --prefix frontend\"",
     "build": "npm install --prefix frontend --include=dev && npm run build --prefix frontend",
     "start": "node backend/server.js",
     "test": "node --test backend/tests"
