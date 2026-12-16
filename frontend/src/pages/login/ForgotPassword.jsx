@@ -4,12 +4,14 @@ import axios from "../../utils/axiosInstance";
 import useStore from "../../store/store";
 import BrandMark from "../../components/brand/BrandMark";
 import EditorialButton from "../../components/ui/EditorialButton";
+import useBotGuard from "../../hooks/useBotGuard";
 
 const ForgotPassword = () => {
   const [email, setEmail] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const navigate = useNavigate();
   const { showToast } = useStore();
+  const { guardFields, getGuardFields, resetGuard, guardReady } = useBotGuard();
 
   const onSubmitHandler = async (e) => {
     e.preventDefault();
@@ -22,6 +24,7 @@ const ForgotPassword = () => {
     try {
       const response = await axios.post("/api/auth/forgot-password", {
         email: normalizedEmail,
+        ...getGuardFields(),
       });
       showToast(
         response.data?.message || "Verification OTP sent to your email",
@@ -36,6 +39,7 @@ const ForgotPassword = () => {
           ? errData
           : errData?.message || "Failed to send OTP. Please try again.";
       showToast(errMsg, "error");
+      resetGuard();
     } finally {
       setSubmitting(false);
     }
@@ -74,10 +78,12 @@ const ForgotPassword = () => {
           </label>
         </div>
 
+        {guardFields}
+
         <EditorialButton
           type="submit"
           variant="primary"
-          disabled={submitting}
+          disabled={submitting || !guardReady}
           className="w-full"
         >
           {submitting ? "Sending OTP…" : "Send OTP"}

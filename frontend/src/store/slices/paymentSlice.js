@@ -24,13 +24,14 @@ export const createPaymentSlice = (set) => ({
     shippingAddress,
     paymentMethod = "upi_qr",
     notes = "",
+    guardFields = {},
   }) => {
     try {
       set({ paymentLoading: true, paymentError: null });
 
       return await apiFetch("/api/payment/create-qr", {
         method: "POST",
-        body: JSON.stringify({ shippingAddress, paymentMethod, notes }),
+        body: JSON.stringify({ shippingAddress, paymentMethod, notes, ...guardFields }),
       });
     } catch (error) {
       set({ paymentError: error.message });

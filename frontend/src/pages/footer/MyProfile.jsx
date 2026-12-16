@@ -17,6 +17,7 @@ import useAuth from "../../hooks/useAuth";
 import axios from "../../utils/axiosInstance";
 import PageHero from "../../components/globalComponents/PageHero";
 import EditorialButton from "../../components/ui/EditorialButton";
+import PasswordInput from "../../components/ui/PasswordInput";
 
 const MyProfile = () => {
   const { user, logout, showToast } = useStore();
@@ -273,14 +274,16 @@ const MyProfile = () => {
                 your current password to confirm.
               </p>
               <div className="flex flex-col sm:flex-row gap-3">
-                <input
-                  type="password"
+                <PasswordInput
+                  id="delete-account-password"
+                  autoComplete="current-password"
                   value={deletePassword}
                   onChange={(e) => setDeletePassword(e.target.value)}
                   placeholder="Enter current password"
                   aria-label="Confirm password to delete account"
                   required
-                  className="flex-1 min-h-[42px] px-3.5 py-2 rounded-[2px] border border-[#38131E]/25 bg-white text-sm text-[#1A1718] focus:outline-none focus:ring-1 focus:ring-[#D4AF63]"
+                  wrapperClassName="flex-1"
+                  className="w-full min-h-[42px] px-3.5 py-2 rounded-[2px] border border-[#38131E]/25 bg-white text-sm text-[#1A1718] focus:outline-none focus:ring-1 focus:ring-[#D4AF63]"
                 />
                 <button
                   type="submit"

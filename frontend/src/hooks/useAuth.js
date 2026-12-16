@@ -9,11 +9,12 @@ const useAuth = () => {
   // ✅ LOGIN (FIXED)
   // =========================
   const handleLogin = useCallback(
-    async (email, password) => {
+    async (email, password, guardFields = {}) => {
       try {
         const res = await axios.post("/api/auth/login", {
           email,
           password,
+          ...guardFields,
         });
 
         if (res.data) {
@@ -57,6 +58,10 @@ const useAuth = () => {
 
         if (profilePic) {
           formData.append("profilePic", profilePic);
+        }
+
+        for (const [key, value] of Object.entries(options.guardFields || {})) {
+          formData.append(key, value);
         }
 
         const res = await axios.post("/api/auth/signup", formData);

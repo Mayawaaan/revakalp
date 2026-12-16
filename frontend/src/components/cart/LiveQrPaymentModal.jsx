@@ -1,5 +1,6 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import {
+  AlertTriangle,
   Check,
   CheckCircle2,
   Clock,
@@ -12,6 +13,13 @@ import {
 import useBodyScrollLock from "../../hooks/useBodyScrollLock";
 import useStore from "../../store/store";
 
+// Fallbacks when an older API response has no timestamps (server is the source of truth).
+const QR_WINDOW_MS = 5 * 60 * 1000;
+const UTR_GRACE_MS = 5 * 60 * 1000;
+
+const formatClock = (totalSeconds) =>
+  `${String(Math.floor(totalSeconds / 60)).padStart(2, "0")}:${String(totalSeconds % 60).padStart(2, "0")}`;
+
 export default function LiveQrPaymentModal({
   isOpen,
   session,
@@ -19,6 +27,7 @@ export default function LiveQrPaymentModal({
   currencySymbol = "₹",
   onConfirmed,
   onCancel,
+  onExpired,
 }) {
   useBodyScrollLock(isOpen);
 
@@ -28,26 +37,39 @@ export default function LiveQrPaymentModal({
   const [submittingUtr, setSubmittingUtr] = useState(false);
   const [utrInput, setUtrInput] = useState("");
   const [copiedUpi, setCopiedUpi] = useState(false);
-  const [secondsLeft, setSecondsLeft] = useState(900);
+  const [now, setNow] = useState(() => Date.now());
+  const expiredFiredRef = useRef(false);
+
+  // Deadlines are fixed per session; fall back to local estimates if the API omits them.
+  const [deadlines, setDeadlines] = useState({ closeBy: 0, utrDeadline: 0 });
 
   useEffect(() => {
     if (!isOpen || !session) return undefined;
     setUtrInput("");
     setCopiedUpi(false);
+    expiredFiredRef.current = false;
 
-    const updateCountdown = () => {
-      if (!session.closeBy) {
-        setSecondsLeft(900);
-        return;
-      }
-      const diff = Math.max(0, Math.floor((session.closeBy - Date.now()) / 1000));
-      setSecondsLeft(diff);
-    };
-    updateCountdown();
+    const openedAt = Date.now();
+    const closeBy = Number(session.closeBy) || openedAt + QR_WINDOW_MS;
+    const utrDeadline = Number(session.utrDeadline) || closeBy + UTR_GRACE_MS;
+    setDeadlines({ closeBy, utrDeadline });
+    setNow(openedAt);
 
-    const timer = setInterval(updateCountdown, 1000);
+    const timer = setInterval(() => setNow(Date.now()), 1000);
     return () => clearInterval(timer);
   }, [isOpen, session]);
+
+  const qrSecondsLeft = Math.max(0, Math.floor((deadlines.closeBy - now) / 1000));
+  const utrSecondsLeft = Math.max(0, Math.floor((deadlines.utrDeadline - now) / 1000));
+  const qrExpired = deadlines.closeBy > 0 && qrSecondsLeft === 0;
+  const windowClosed = deadlines.utrDeadline > 0 && utrSecondsLeft === 0;
+
+  // Once the UTR grace period is over, close the session (the server cancels it too).
+  useEffect(() => {
+    if (!isOpen || !windowClosed || expiredFiredRef.current || submittingUtr) return;
+    expiredFiredRef.current = true;
+    (onExpired || onCancel)?.();
+  }, [isOpen, windowClosed, submittingUtr, onExpired, onCancel]);
 
   useEffect(() => {
     if (!isOpen) return undefined;
@@ -62,8 +84,6 @@ export default function LiveQrPaymentModal({
 
   if (!isOpen || !session) return null;
 
-  const mins = String(Math.floor(secondsLeft / 60)).padStart(2, "0");
-  const secs = String(secondsLeft % 60).padStart(2, "0");
   const amountText = `${currencySymbol}${Number(session.expectedTotal || 0).toLocaleString(
     "en-IN"
   )}`;
@@ -95,6 +115,10 @@ export default function LiveQrPaymentModal({
       }
     } catch (err) {
       showToast(err?.message || "Failed to submit UTR reference", "error");
+      if (err?.status === 410 && !expiredFiredRef.current) {
+        expiredFiredRef.current = true;
+        (onExpired || onCancel)?.();
+      }
     } finally {
       setSubmittingUtr(false);
     }
@@ -144,8 +168,16 @@ export default function LiveQrPaymentModal({
               <span className="text-[11px] uppercase tracking-[0.16em] text-[#F1D889]/85 block">
                 Exact Amount Locked
               </span>
-              <span className="inline-flex items-center gap-1 text-[11px] text-[#F7F1E5]/75 mt-0.5 tabular-nums">
-                <Clock className="w-3 h-3 text-[#D4AF63]" /> Expires in {mins}:{secs}
+              <span
+                className={`inline-flex items-center gap-1 text-[11px] mt-0.5 tabular-nums ${
+                  qrExpired ? "text-[#F1D889]" : "text-[#F7F1E5]/75"
+                }`}
+                role="timer"
+              >
+                <Clock className="w-3 h-3 text-[#D4AF63]" />
+                {qrExpired
+                  ? `QR expired · UTR accepted for ${formatClock(utrSecondsLeft)}`
+                  : `Expires in ${formatClock(qrSecondsLeft)}`}
               </span>
             </div>
             <span className="text-2xl font-serif font-semibold text-[#F1D889] tabular-nums">
@@ -161,11 +193,27 @@ export default function LiveQrPaymentModal({
           data-lenis-prevent-touch=""
           className="flex-1 min-h-0 overflow-y-auto overscroll-contain rk-filter-scroll p-5 space-y-4 text-center"
         >
+          {qrExpired ? (
+            <div
+              role="alert"
+              className="flex items-start gap-2.5 text-left px-3.5 py-3 rounded-[2px] bg-[#FFF4E0] border border-[#D4AF63]/70 text-xs text-[#1A1718]/85"
+            >
+              <AlertTriangle className="w-4 h-4 text-[#8A5A12] shrink-0 mt-0.5" />
+              <span>
+                <strong className="block text-[#38131E]">This payment QR has expired.</strong>
+                Please don&apos;t pay now. If you already paid, enter your UTR below within{" "}
+                <span className="tabular-nums font-semibold">{formatClock(utrSecondsLeft)}</span>.
+                Otherwise cancel and place the order again for a fresh QR.
+              </span>
+            </div>
+          ) : (
           <p className="text-xs text-[#1A1718]/75">
             Scan with <strong>GPay, PhonePe, Paytm, BHIM</strong> or any UPI app.
             The amount ({amountText}) is pre-filled for this order only.
           </p>
+          )}
 
+          {!qrExpired && (
           <div className="mx-auto w-60 max-w-full p-3 rounded-[4px] bg-white border border-[#38131E]/18 shadow-sm">
             {session.qrImageUrl ? (
               <img
@@ -179,8 +227,10 @@ export default function LiveQrPaymentModal({
               </div>
             )}
           </div>
+          )}
 
           <div className="space-y-3 text-left pt-1">
+            {!qrExpired && (
             <div className="flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-[2px] bg-white border border-[#38131E]/15">
               <div className="min-w-0">
                 <p className="text-[10px] uppercase tracking-[0.16em] text-[#38131E]/65 font-semibold">
@@ -199,8 +249,9 @@ export default function LiveQrPaymentModal({
                 {copiedUpi ? "Copied" : "Copy"}
               </button>
             </div>
+            )}
 
-            {session.upiUri && (
+            {session.upiUri && !qrExpired && (
               <a
                 href={session.upiUri}
                 className="sm:hidden w-full min-h-[42px] px-4 py-2 rounded-[2px] border border-[#38131E]/30 bg-white text-[#38131E] text-xs uppercase tracking-[0.16em] font-semibold flex items-center justify-center gap-2"
@@ -242,7 +293,7 @@ export default function LiveQrPaymentModal({
 
         {/* Footer */}
         <div className="px-5 py-3 bg-[#F7F1E5] border-t border-[#38131E]/12 flex items-center justify-between text-[11px] text-[#1A1718]/65 shrink-0">
-          <span>Fresh QR generated for this order</span>
+          <span>{qrExpired ? "QR closed for new payments" : "Fresh QR generated for this order"}</span>
           <button
             type="button"
             disabled={submittingUtr}

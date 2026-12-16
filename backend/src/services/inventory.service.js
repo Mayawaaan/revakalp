@@ -3,6 +3,7 @@ import Product from "../models/product.model.js";
 import StockReservation from "../models/stockReservation.model.js";
 import InventoryMovement from "../models/inventoryMovement.model.js";
 
+// Default hold; checkout passes its own (see paymentWindow.service.js).
 const RESERVATION_TTL_MS = 15 * 60 * 1000;
 
 export function getAvailableStock(product) {
@@ -38,6 +39,7 @@ export async function reserveOrderItemsAtomic({
   userId,
   orderId = null,
   channel = "web",
+  holdMs = RESERVATION_TTL_MS,
 }) {
   const createdReservations = [];
 
@@ -68,7 +70,7 @@ export async function reserveOrderItemsAtomic({
       }
 
       const reservationToken = `rsv_${crypto.randomBytes(10).toString("hex")}`;
-      const expiresAt = new Date(Date.now() + RESERVATION_TTL_MS);
+      const expiresAt = new Date(Date.now() + holdMs);
 
       const reservation = await StockReservation.create({
         reservationToken,
@@ -152,6 +154,19 @@ export async function commitReservationByToken(
   );
 
   return { alreadyTerminal: false, reservation: resv, product: updated };
+}
+
+/**
+ * Pushes back the expiry of active holds, e.g. once a customer has submitted a
+ * UTR and the order is waiting for an admin to match the payment.
+ */
+export async function extendReservations(reservationTokens = [], holdMs = RESERVATION_TTL_MS) {
+  if (!reservationTokens.length) return 0;
+  const result = await StockReservation.updateMany(
+    { reservationToken: { $in: reservationTokens }, state: "active" },
+    { $set: { expiresAt: new Date(Date.now() + holdMs) } }
+  );
+  return result?.modifiedCount ?? 0;
 }
 
 export async function releaseReservationById(

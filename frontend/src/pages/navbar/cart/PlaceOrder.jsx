@@ -7,10 +7,12 @@ import LiveQrPaymentModal from "../../../components/cart/LiveQrPaymentModal";
 import PageHero from "../../../components/globalComponents/PageHero";
 import EditorialButton from "../../../components/ui/EditorialButton";
 import { trackEvent } from "../../../utils/analytics";
+import useBotGuard from "../../../hooks/useBotGuard";
 
 const PlaceOrder = () => {
   const [method, setMethod] = useState("upi_qr");
   const navigate = useNavigate();
+  const { guardFields, getGuardFields, resetGuard, guardReady } = useBotGuard();
 
   const {
     showToast,
@@ -135,7 +137,7 @@ const PlaceOrder = () => {
         return;
       }
       try {
-        const confirmed = await placeOrder(orderDetails);
+        const confirmed = await placeOrder({ ...orderDetails, ...getGuardFields() });
         showToast("Order placed successfully!", "success");
         navigate("/order-success", { state: { order: confirmed } });
       } catch (error) {
@@ -146,6 +148,7 @@ const PlaceOrder = () => {
           error.message || "Failed to place order. Please try again.",
           "error"
         );
+        resetGuard();
       } finally {
         setPlacing(false);
       }
@@ -160,9 +163,11 @@ const PlaceOrder = () => {
           shippingAddress,
           paymentMethod: "upi_qr",
           notes: orderDetails.notes,
+          guardFields: getGuardFields(),
         });
 
         setLiveQrSession(qrSession);
+        resetGuard();
         setPlacing(false);
       } catch (error) {
         if (error.productId) setProductError(error.productId);
@@ -170,6 +175,7 @@ const PlaceOrder = () => {
           error?.message || "Could not generate payment QR. Please try again.",
           "error"
         );
+        resetGuard();
         setPlacing(false);
       }
     }
@@ -200,6 +206,22 @@ const PlaceOrder = () => {
     } catch {
       // Non-fatal cleanup
     }
+  };
+
+  const handleLiveQrExpired = async () => {
+    const active = liveQrSession;
+    setLiveQrSession(null);
+    resetGuard();
+    if (!active) return;
+    try {
+      await cancelPendingPayment?.({ internalOrderId: active.internalOrderId });
+    } catch {
+      // The server cancels expired QR orders on its own as well.
+    }
+    showToast(
+      "Payment time ran out, so the order was cancelled. Place the order again for a fresh QR.",
+      "info"
+    );
   };
 
   return (
@@ -465,10 +487,12 @@ const PlaceOrder = () => {
               </span>
             </label>
 
+            {guardFields}
+
             <EditorialButton
               type="submit"
               variant="primary"
-              disabled={placing || !cart || cart.length === 0}
+              disabled={placing || !guardReady || !cart || cart.length === 0}
               className="w-full"
             >
               {placing ? (
@@ -495,6 +519,7 @@ const PlaceOrder = () => {
         currencySymbol={settings?.currencySymbol || "₹"}
         onConfirmed={handleLiveQrConfirmed}
         onCancel={handleLiveQrCancel}
+        onExpired={handleLiveQrExpired}
       />
     </div>
   );

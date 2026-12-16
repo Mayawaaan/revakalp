@@ -4,11 +4,14 @@ import axios from "../../utils/axiosInstance";
 import useStore from "../../store/store";
 import BrandMark from "../../components/brand/BrandMark";
 import EditorialButton from "../../components/ui/EditorialButton";
+import PasswordInput from "../../components/ui/PasswordInput";
+import useBotGuard from "../../hooks/useBotGuard";
 
 const ResetPassword = () => {
   const navigate = useNavigate();
   const location = useLocation();
   const { showToast } = useStore();
+  const { guardFields, getGuardFields, resetGuard, guardReady } = useBotGuard();
 
   const [email, setEmail] = useState("");
   const [form, setForm] = useState({
@@ -52,7 +55,10 @@ const ResetPassword = () => {
     if (!email || resending || cooldown > 0) return;
     setResending(true);
     try {
-      const response = await axios.post("/api/auth/forgot-password", { email });
+      const response = await axios.post("/api/auth/forgot-password", {
+        email,
+        ...getGuardFields(),
+      });
       showToast(
         response.data?.message || "A new 6-digit OTP has been sent to your email",
         "success"
@@ -66,6 +72,7 @@ const ResetPassword = () => {
           : errData?.message || "Could not resend OTP";
       showToast(errMsg, "error");
     } finally {
+      resetGuard();
       setResending(false);
     }
   };
@@ -97,6 +104,7 @@ const ResetPassword = () => {
         otp: cleanOtp,
         password: form.password,
         confirmPassword: form.confirmPassword,
+        ...getGuardFields(),
       });
 
       showToast(response.data?.message || "Password reset successful", "success");
@@ -112,6 +120,7 @@ const ResetPassword = () => {
           ? errData
           : errData?.message || "Password reset failed";
       showToast(errMsg, "error");
+      resetGuard();
     } finally {
       setSubmitting(false);
     }
@@ -147,7 +156,7 @@ const ResetPassword = () => {
             <button
               type="button"
               onClick={handleResendOtp}
-              disabled={resending || cooldown > 0}
+              disabled={resending || cooldown > 0 || !guardReady}
               className="font-semibold text-[#38131E] hover:underline disabled:opacity-50 cursor-pointer"
             >
               {resending
@@ -178,45 +187,43 @@ const ResetPassword = () => {
             </label>
           </div>
 
-          <div className="relative">
-            <input
-              type="password"
-              name="password"
-              id="password"
-              autoComplete="new-password"
-              minLength={8}
-              value={form.password}
-              onChange={handleChange}
-              className="input-floating peer"
-              required
-            />
+          <PasswordInput
+            name="password"
+            id="password"
+            autoComplete="new-password"
+            minLength={8}
+            value={form.password}
+            onChange={handleChange}
+            className="input-floating peer"
+            required
+          >
             <label htmlFor="password" className="label-floating">
               New Password (min 8 chars, letters &amp; numbers)
             </label>
-          </div>
+          </PasswordInput>
 
-          <div className="relative">
-            <input
-              type="password"
-              name="confirmPassword"
-              id="confirmPassword"
-              autoComplete="new-password"
-              minLength={8}
-              value={form.confirmPassword}
-              onChange={handleChange}
-              className="input-floating peer"
-              required
-            />
+          <PasswordInput
+            name="confirmPassword"
+            id="confirmPassword"
+            autoComplete="new-password"
+            minLength={8}
+            value={form.confirmPassword}
+            onChange={handleChange}
+            className="input-floating peer"
+            required
+          >
             <label htmlFor="confirmPassword" className="label-floating">
               Confirm New Password
             </label>
-          </div>
+          </PasswordInput>
         </div>
+
+        {guardFields}
 
         <EditorialButton
           type="submit"
           variant="primary"
-          disabled={submitting}
+          disabled={submitting || !guardReady}
           className="w-full"
         >
           {submitting ? "Updating…" : "Reset Password"}

@@ -3,12 +3,15 @@ import { Link, useNavigate } from "react-router-dom";
 import useAuth from "../../hooks/useAuth";
 import BrandMark from "../../components/brand/BrandMark";
 import EditorialButton from "../../components/ui/EditorialButton";
+import PasswordInput from "../../components/ui/PasswordInput";
+import useBotGuard from "../../hooks/useBotGuard";
 
 const PASSWORD_RULE = /^(?=.*[A-Za-z])(?=.*\d).{8,}$/;
 
 const Signup = () => {
   const { handleSignup } = useAuth();
   const navigate = useNavigate();
+  const { guardFields, getGuardFields, resetGuard, guardReady } = useBotGuard();
 
   const [formData, setFormData] = useState({
     fullName: "",
@@ -52,10 +55,13 @@ const Signup = () => {
         {
           consentAccepted: true,
           consentVersion: "2025-dpdpa-v1",
+          guardFields: getGuardFields(),
         }
       );
       if (success) {
         navigate("/");
+      } else {
+        resetGuard();
       }
     } finally {
       setSubmitting(false);
@@ -122,23 +128,23 @@ const Signup = () => {
             </label>
           </div>
 
-          <div className="relative">
-            <input
-              type="password"
-              name="password"
-              id="password"
-              autoComplete="new-password"
-              minLength={8}
-              value={formData.password}
-              onChange={onChangeHandler}
-              className="input-floating peer"
-              required
-            />
+          <PasswordInput
+            name="password"
+            id="password"
+            autoComplete="new-password"
+            minLength={8}
+            value={formData.password}
+            onChange={onChangeHandler}
+            className="input-floating peer"
+            required
+          >
             <label htmlFor="password" className="label-floating">
               Password (min 8 chars, letters &amp; numbers)
             </label>
-          </div>
+          </PasswordInput>
         </div>
+
+        {guardFields}
 
         <label className="flex items-start gap-2.5 text-xs text-[#1A1718]/80 leading-relaxed cursor-pointer">
           <input
@@ -178,7 +184,7 @@ const Signup = () => {
         <EditorialButton
           type="submit"
           variant="primary"
-          disabled={submitting}
+          disabled={submitting || !guardReady}
           className="w-full"
         >
           {submitting ? "Creating Account…" : "Sign Up"}

@@ -7,6 +7,8 @@ import rateLimit from "express-rate-limit";
 import mongoSanitize from "express-mongo-sanitize";
 import xssLib from "xss-clean/lib/xss.js";
 import { connectDB } from "./src/lib/db.js";
+import mongoose from "mongoose";
+import { startQrExpirySweep } from "./src/services/paymentWindow.service.js";
 import { isAllowedOrigin, parseAllowedOrigins } from "./src/lib/security.js";
 import authRoutes from "./src/routes/auth.routes.js";
 import collectionRoutes from "./src/routes/collection.routes.js";
@@ -86,13 +88,13 @@ app.use(
       useDefaults: false,
       directives: {
         defaultSrc: ["'self'"],
-        scriptSrc: ["'self'", "'unsafe-inline'"],
+        scriptSrc: ["'self'", "'unsafe-inline'", "https://challenges.cloudflare.com"],
         styleSrc: ["'self'", "'unsafe-inline'", "https://fonts.googleapis.com"],
         fontSrc: ["'self'", "https://fonts.gstatic.com", "data:"],
         imgSrc: ["'self'", "data:", "blob:", "https:"],
         connectSrc: ["'self'", "https:"],
         mediaSrc: ["'self'", "blob:", "https:"],
-        frameSrc: ["'self'"],
+        frameSrc: ["'self'", "https://challenges.cloudflare.com"],
         workerSrc: ["'self'", "blob:"],
         objectSrc: ["'none'"],
         baseUri: ["'self'"],
@@ -160,7 +162,7 @@ const authLimiter = rateLimit({
 
 const paymentLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
-  max: 30,
+  max: 20,
   standardHeaders: true,
   legacyHeaders: false,
   message: { message: "Too many payment attempts, please wait a few minutes before retrying" },
@@ -205,6 +207,8 @@ app.use("/api/auth/forgot-password", authLimiter);
 app.use("/api/auth/verify-otp-reset", authLimiter);
 app.use("/api/payment/create-qr", paymentLimiter);
 app.use("/api/payment/submit-utr", paymentLimiter);
+app.use("/api/payment/cancel-order", paymentLimiter);
+app.use("/api/orders/place", paymentLimiter);
 app.use("/api/coupons/verify", couponLimiter);
 app.use("/api/compliance/grievance", grievanceLimiter);
 
@@ -333,6 +337,8 @@ app.listen(PORT, () => {
   console.log("Revakalp server listening on port " + PORT);
 
   connectDB();
+  // Cancel unpaid QR orders whose 5-minute window (plus UTR grace) has passed.
+  startQrExpirySweep({ isReady: () => mongoose.connection.readyState === 1 });
   if (!process.env.MONGO_URI) {
     console.error("MONGO_URI environment variable is NOT loaded.");
   }

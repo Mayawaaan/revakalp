@@ -8,7 +8,19 @@ import { calculateOrderTotals } from "../services/pricing.service.js";
 import {
   reserveOrderItemsAtomic,
   releaseReservationById,
+  extendReservations,
 } from "../services/inventory.service.js";
+import {
+  QR_PAYMENT_WINDOW_MS,
+  CHECKOUT_HOLD_MS,
+  VERIFICATION_HOLD_MS,
+  getUtrDeadline,
+  getQrWindowState,
+  cancelAbandonedQrOrder,
+  expireStaleQrOrders,
+  supersedeOpenQrSessions,
+  getCheckoutAbuseBlock,
+} from "../services/paymentWindow.service.js";
 import { buildDynamicUpiUri, generateDynamicUpiQr } from "../lib/upiQr.js";
 
 export { buildDynamicUpiUri };
@@ -33,6 +45,7 @@ async function prepareCheckoutOrder({
   settings,
   noteTag = "",
   qrExpiresAt = undefined,
+  holdMs = undefined,
 }) {
   if (!shippingAddress?.street || !shippingAddress?.city || !shippingAddress?.phone) {
     const err = new Error("Complete shipping address and phone are required");
@@ -75,6 +88,7 @@ async function prepareCheckoutOrder({
     lineItems: totals.lineItems,
     userId,
     channel: "web",
+    ...(holdMs ? { holdMs } : {}),
   });
 
   const estimatedDelivery = new Date();
@@ -154,7 +168,15 @@ export const createDynamicQrOrder = async (req, res) => {
     const userId = req.user._id;
     const { shippingAddress, notes = "" } = req.body;
 
-    const expiresAt = new Date(Date.now() + 15 * 60 * 1000);
+    await expireStaleQrOrders({ userId });
+    const abuseBlock = await getCheckoutAbuseBlock(userId);
+    if (abuseBlock) {
+      return res.status(429).json({ success: false, message: abuseBlock });
+    }
+    // Free the stock held by this account's earlier, unpaid QR sessions.
+    await supersedeOpenQrSessions(userId);
+
+    const expiresAt = new Date(Date.now() + QR_PAYMENT_WINDOW_MS);
     const closeByUnix = Math.floor(expiresAt.getTime() / 1000);
 
     const prepared = await prepareCheckoutOrder({
@@ -165,6 +187,7 @@ export const createDynamicQrOrder = async (req, res) => {
       settings,
       noteTag: "[DYNAMIC UPI QR]",
       qrExpiresAt: expiresAt,
+      holdMs: CHECKOUT_HOLD_MS,
     });
     reservations.push(...prepared.held);
     createdOrder = prepared.createdOrder;
@@ -191,6 +214,7 @@ export const createDynamicQrOrder = async (req, res) => {
       merchantUpiId: qrResult.merchantUpiId,
       merchantUpiName: qrResult.merchantUpiName,
       closeBy: closeByUnix * 1000,
+      utrDeadline: getUtrDeadline(createdOrder)?.getTime() ?? null,
       internalOrderId: createdOrder._id,
       orderNumber,
       expectedTotal: totals.total,
@@ -236,6 +260,11 @@ export const checkQrPaymentStatus = async (req, res) => {
       });
     }
 
+    const windowState = getQrWindowState(order);
+    if (windowState === "closed") {
+      await cancelAbandonedQrOrder(order, "Payment window expired without a UTR");
+    }
+
     if (order.status === "Cancelled") {
       return res.status(200).json({
         success: true,
@@ -247,7 +276,10 @@ export const checkQrPaymentStatus = async (req, res) => {
     return res.status(200).json({
       success: true,
       paid: false,
-      status: "pending",
+      status: windowState === "grace" ? "expired" : "pending",
+      awaitingVerification: Boolean(order.utrNumber),
+      closeBy: order.qrExpiresAt ? new Date(order.qrExpiresAt).getTime() : null,
+      utrDeadline: getUtrDeadline(order)?.getTime() ?? null,
     });
   } catch (error) {
     console.error("Error checking QR payment status:", error);
@@ -283,18 +315,31 @@ export const submitUpiUtr = async (req, res) => {
       return res.status(404).json({ success: false, message: "Order not found" });
     }
 
-    if (order.status === "Cancelled") {
-      return res.status(400).json({
-        success: false,
-        message: "This order was cancelled. Please place a new order.",
-      });
-    }
-
     if (order.paymentStatus === "verified_success") {
       return res.status(200).json({
         success: true,
         pendingVerification: false,
         order,
+      });
+    }
+
+    if (order.status === "PendingPayment" && getQrWindowState(order) === "closed") {
+      await cancelAbandonedQrOrder(order, "Payment window expired without a UTR");
+      return res.status(410).json({
+        success: false,
+        expired: true,
+        message:
+          "The payment window for this order has closed. If money was debited, contact us with your UTR and we'll sort it out.",
+      });
+    }
+
+    if (order.status !== "PendingPayment") {
+      return res.status(400).json({
+        success: false,
+        message:
+          order.status === "Cancelled"
+            ? "This order was cancelled. If money was debited, contact us with your UTR."
+            : "This order is no longer waiting for payment.",
       });
     }
 
@@ -319,6 +364,9 @@ export const submitUpiUtr = async (req, res) => {
       actor: "user",
     });
     await order.save();
+
+    // Keep the pieces held until an admin matches the payment.
+    await extendReservations(order.reservationIds || [], VERIFICATION_HOLD_MS);
 
     await Cart.findOneAndUpdate(
       { userId: order.userId },

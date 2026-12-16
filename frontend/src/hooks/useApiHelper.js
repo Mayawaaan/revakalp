@@ -56,15 +56,20 @@ export const apiFetch = async (endpoint, options = {}, _isRetry = false) => {
 
   if (!res.ok) {
     let error = "Request failed";
+    let data = null;
 
     try {
-      const data = await res.json();
+      data = await res.json();
       error = data.message || error;
     } catch {
       /* ignore non-JSON body */
     }
 
-    throw new Error(error);
+    const err = new Error(error);
+    err.status = res.status;
+    err.data = data;
+    if (data?.productId) err.productId = data.productId;
+    throw err;
   }
 
   if (options.isBlob) {

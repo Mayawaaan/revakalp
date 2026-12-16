@@ -4,10 +4,13 @@ import useAuth from "../../hooks/useAuth";
 import useStore from "../../store/store";
 import BrandMark from "../../components/brand/BrandMark";
 import EditorialButton from "../../components/ui/EditorialButton";
+import PasswordInput from "../../components/ui/PasswordInput";
+import useBotGuard from "../../hooks/useBotGuard";
 
 const Login = () => {
   const { handleLogin } = useAuth();
   const navigate = useNavigate();
+  const { guardFields, getGuardFields, resetGuard, guardReady } = useBotGuard();
 
   const [formData, setFormData] = useState({
     email: "",
@@ -23,7 +26,11 @@ const Login = () => {
     e.preventDefault();
     setSubmitting(true);
     try {
-      const success = await handleLogin(formData.email, formData.password);
+      const success = await handleLogin(
+        formData.email,
+        formData.password,
+        getGuardFields()
+      );
       if (success) {
         const loggedInUser = useStore.getState().user;
         if (loggedInUser && loggedInUser.role === "admin") {
@@ -31,6 +38,8 @@ const Login = () => {
         } else {
           navigate("/");
         }
+      } else {
+        resetGuard();
       }
     } finally {
       setSubmitting(false);
@@ -72,22 +81,22 @@ const Login = () => {
             </label>
           </div>
 
-          <div className="relative">
-            <input
-              type="password"
-              name="password"
-              id="password"
-              autoComplete="current-password"
-              value={formData.password}
-              onChange={onChangeHandler}
-              className="input-floating peer"
-              required
-            />
+          <PasswordInput
+            name="password"
+            id="password"
+            autoComplete="current-password"
+            value={formData.password}
+            onChange={onChangeHandler}
+            className="input-floating peer"
+            required
+          >
             <label htmlFor="password" className="label-floating">
               Password
             </label>
-          </div>
+          </PasswordInput>
         </div>
+
+        {guardFields}
 
         <div className="flex justify-between items-center text-xs sm:text-sm">
           <Link
@@ -107,7 +116,7 @@ const Login = () => {
         <EditorialButton
           type="submit"
           variant="primary"
-          disabled={submitting}
+          disabled={submitting || !guardReady}
           className="w-full"
         >
           {submitting ? "Signing In…" : "Sign In"}
