@@ -115,6 +115,66 @@ const fileFor = (route) =>
 const ROOT_RE = /<div id="root">[\s\S]*<\/div>(\s*<\/body>)/;
 const BLOCKED = /google-analytics\.com|googletagmanager\.com|doubleclick\.net|facebook\.net|connect\.facebook/;
 
+// ------------------------------------------------------------ API cache
+// Every captured page boots the whole app, which re-requests the same catalog data
+// (/api/products, /api/types/*, /api/settings, /api/auth/check, ...). Fetch each API
+// URL once from Node and replay it to every page, so a build makes a few hundred
+// requests instead of thousands and does not exhaust the API's per-IP rate limit
+// (which would also lock the developer's own browser out of the live site).
+// The headless browser has no cookies, so responses are identical for every page.
+const apiCache = new Map();
+const MAX_RATE_LIMIT_WAIT_MS = 11 * 60_000;
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+let apiFetches = 0;
+
+const isApiRequest = (url) => {
+  try {
+    const u = new URL(url);
+    return u.origin !== ORIGIN && u.pathname.startsWith("/api/");
+  } catch {
+    return false;
+  }
+};
+
+async function fetchApi(url, headers) {
+  for (let attempt = 1; attempt <= 3; attempt += 1) {
+    apiFetches += 1;
+    const res = await fetch(url, {
+      headers: { accept: headers.accept || "application/json" },
+      signal: AbortSignal.timeout(90_000),
+    });
+    if (res.status === 429 && attempt < 3) {
+      const retryAfter = Number(res.headers.get("retry-after"));
+      const waitMs = Number.isFinite(retryAfter) && retryAfter > 0
+        ? Math.min((retryAfter + 2) * 1000, MAX_RATE_LIMIT_WAIT_MS)
+        : 10_000 * attempt;
+      log(`API rate limit hit on ${new URL(url).pathname}; waiting ${Math.round(waitMs / 1000)}s`);
+      await sleep(waitMs);
+      continue;
+    }
+    return {
+      status: res.status,
+      contentType: res.headers.get("content-type") || "application/json",
+      body: Buffer.from(await res.arrayBuffer()),
+    };
+  }
+  throw new Error("unreachable");
+}
+
+function cachedApi(url, headers) {
+  let entry = apiCache.get(url);
+  if (!entry) {
+    entry = fetchApi(url, headers).then((result) => {
+      // Keep only stable answers; let rate-limit and server errors be retried by later pages
+      if (result.status === 429 || result.status >= 500) apiCache.delete(url);
+      return result;
+    });
+    entry.catch(() => apiCache.delete(url));
+    apiCache.set(url, entry);
+  }
+  return entry;
+}
+
 async function capture(route) {
   const page = await browser.newPage();
   try {
@@ -129,6 +189,20 @@ async function capture(route) {
       // Read-only capture: no analytics, tracking or other writes against the live API
       if (BLOCKED.test(url) || (req.method() !== "GET" && !url.startsWith(ORIGIN))) {
         req.abort().catch(() => {});
+      } else if (isApiRequest(url)) {
+        cachedApi(url, req.headers())
+          .then((r) =>
+            req.respond({
+              status: r.status,
+              contentType: r.contentType,
+              headers: {
+                "access-control-allow-origin": ORIGIN,
+                "access-control-allow-credentials": "true",
+              },
+              body: r.body,
+            })
+          )
+          .catch(() => req.abort().catch(() => {}));
       } else {
         req.continue().catch(() => {});
       }
@@ -201,6 +275,7 @@ server.close();
 const failed = results.filter((r) => !r.ok);
 log(
   `${results.length - failed.length}/${routes.length} pages captured in ${Math.round((Date.now() - started) / 1000)}s` +
+    ` using ${apiFetches} API requests (${apiCache.size} unique URLs)` +
     (failed.length ? `; ${failed.length} kept their text summary:` : "")
 );
 for (const f of failed) log(`  ${f.route}: ${f.error}`);
