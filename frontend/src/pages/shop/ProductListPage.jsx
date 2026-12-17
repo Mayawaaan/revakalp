@@ -24,6 +24,7 @@ import {
 import { useSeoMeta } from "../../utils/seo";
 import { trackEvent } from "../../utils/analytics";
 import { resolveColorHex } from "../../utils/colorSwatches";
+import { shuffleProducts } from "../../utils/productRandomizer";
 
 const ProductListPage = () => {
   const { category = "all", type = "all" } = useParams();
@@ -217,7 +218,9 @@ const ProductListPage = () => {
         sorted.sort((a, b) => Number(Boolean(b.bestseller)) - Number(Boolean(a.bestseller)));
         break;
       default:
-        break;
+        return shuffleProducts(sorted, {
+          salt: `catalog-roll-${category}-${type}`,
+        });
     }
 
     return sorted;
@@ -230,6 +233,8 @@ const ProductListPage = () => {
     selectedColors,
     maxPrice,
     sortBy,
+    category,
+    type,
   ]);
 
   const lastListKeyRef = useRef("");

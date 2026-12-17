@@ -227,6 +227,7 @@ export default function Header({ tone }) {
               </div>
             )}
 
+            {/* Collections nav link commented out for now while collections are empty
             {STOREFRONT_LEHENGA_ONLY_MODE ? (
               <NavLink
                 to="/shop/lehenga/all"
@@ -255,6 +256,7 @@ export default function Header({ tone }) {
                 </NavLink>
               </div>
             )}
+            */}
 
             <NavLink
               to="/about"
@@ -481,6 +483,7 @@ export default function Header({ tone }) {
                 >
                   Heritage
                 </NavLink>
+                {/* Collections link commented out for now while collections are empty
                 <NavLink
                   to="/shop"
                   end
@@ -492,6 +495,7 @@ export default function Header({ tone }) {
                 >
                   Collections
                 </NavLink>
+                */}
               </>
             )}
             <NavLink

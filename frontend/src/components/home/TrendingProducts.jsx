@@ -13,6 +13,7 @@ import {
   getAvailableStock,
   isStorefrontVisibleProduct,
 } from "../../config/storefrontCategories";
+import { shuffleProducts } from "../../utils/productRandomizer";
 
 const TABS = [
   { id: "all", label: "All" },
@@ -34,17 +35,12 @@ export default function TrendingProducts() {
     const list = (products || []).filter(
       (p) => getAvailableStock(p) > 0 && isStorefrontVisibleProduct(p)
     );
-    return [...list].sort((a, b) => {
-      if (Boolean(a.bestseller) !== Boolean(b.bestseller)) {
-        return a.bestseller ? -1 : 1;
-      }
-      return new Date(b.createdAt || b.date || 0) - new Date(a.createdAt || a.date || 0);
-    });
+    return shuffleProducts(list, { salt: "trending-roll" });
   }, [products]);
 
   const visibleProducts = useMemo(() => {
-    if (activeTab === "all") return inStockProducts.slice(0, 10);
-    return inStockProducts.filter((p) => matchesCategory(p, activeTab)).slice(0, 10);
+    if (activeTab === "all") return inStockProducts.slice(0, 12);
+    return inStockProducts.filter((p) => matchesCategory(p, activeTab)).slice(0, 12);
   }, [inStockProducts, activeTab]);
 
   const handleRailScroll = () => {

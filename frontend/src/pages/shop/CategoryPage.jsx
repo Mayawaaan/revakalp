@@ -6,7 +6,7 @@ import Breadcrums from "../../components/globalComponents/Breadcrums";
 import PageHero from "../../components/globalComponents/PageHero";
 import SectionHeading from "../../components/ui/SectionHeading";
 import EditorialButton from "../../components/ui/EditorialButton";
-import LoadingSkeleton from "../../components/ui/LoadingSkeleton";
+// import LoadingSkeleton from "../../components/ui/LoadingSkeleton";
 import {
   ACTIVE_STOREFRONT_CATEGORIES,
   MENS_STOREFRONT_CATEGORIES,
@@ -14,15 +14,17 @@ import {
   matchesCategory,
   getCategoryTileArt,
   getAvailableStock,
-  isRedundantAllEntry,
+  // isRedundantAllEntry,
 } from "../../config/storefrontCategories";
 import { useSeoMeta } from "../../utils/seo";
 
 const CategoryPage = () => {
-  const { collections, products, loading } = useStore();
-  const visibleCollections = (collections || []).filter(
-    (c) => !isRedundantAllEntry(c, "collection")
-  );
+  const { products } = useStore();
+  // Collections section commented out for now while empty:
+  // const { collections, products, loading } = useStore();
+  // const visibleCollections = (collections || []).filter(
+  //   (c) => !isRedundantAllEntry(c, "collection")
+  // );
 
   useSeoMeta({
     title: "Collections",
@@ -180,7 +182,7 @@ const CategoryPage = () => {
           </EditorialButton>
         </section>
 
-        {/* Backend-Configured Collections */}
+        {/* Backend-Configured Collections section commented out for now while collections are empty
         <section aria-label="Curated Collections">
           <SectionHeading
             eyebrow="Special Edits"
@@ -247,6 +249,7 @@ const CategoryPage = () => {
             </div>
           )}
         </section>
+        */}
       </div>
     </div>
   );

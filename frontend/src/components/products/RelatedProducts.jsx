@@ -7,6 +7,7 @@ import {
   getAvailableStock,
   isStorefrontVisibleProduct,
 } from "../../config/storefrontCategories";
+import { shuffleProducts } from "../../utils/productRandomizer";
 
 const RelatedProducts = ({ category, subCategory, currentId }) => {
   const products = useStore((state) => state.products);
@@ -27,13 +28,20 @@ const RelatedProducts = ({ category, subCategory, currentId }) => {
         (!subCategory ||
           item.subCategory?.toLowerCase() === subCategory.toLowerCase())
     );
-    if (strict.length >= 2) return strict.slice(0, 8);
+    if (strict.length >= 2) {
+      return shuffleProducts(strict, {
+        salt: `related-strict-${currentId || "default"}`,
+      }).slice(0, 8);
+    }
 
     const sameCategory = inStock.filter(
       (item) =>
         category && item.category?.toLowerCase() === category.toLowerCase()
     );
-    return (sameCategory.length > 0 ? sameCategory : inStock).slice(0, 8);
+    const pool = sameCategory.length > 0 ? sameCategory : inStock;
+    return shuffleProducts(pool, {
+      salt: `related-pool-${currentId || "default"}`,
+    }).slice(0, 8);
   }, [products, category, subCategory, currentId]);
 
   if (!related.length) return null;

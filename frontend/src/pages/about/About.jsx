@@ -5,6 +5,7 @@ import EditorialButton from "../../components/ui/EditorialButton";
 import PageHero from "../../components/globalComponents/PageHero";
 import useStore from "../../store/store";
 import { buildOrganizationSchema, useSeoMeta } from "../../utils/seo";
+import { STOREFRONT_LEHENGA_ONLY_MODE } from "../../config/storefrontCategories";
 
 const About = () => {
   const settings = useStore((s) => s.settings);
@@ -42,8 +43,11 @@ const About = () => {
         subtitle="Born in Indore and shared with shoppers across India — sarees, occasionwear, and everyday pieces chosen with care."
       >
         <div className="flex flex-wrap justify-center gap-3">
-          <EditorialButton to="/shop" variant="gold">
-            Explore Collections
+          <EditorialButton
+            to={STOREFRONT_LEHENGA_ONLY_MODE ? "/shop/lehenga/all" : "/shop"}
+            variant="gold"
+          >
+            {STOREFRONT_LEHENGA_ONLY_MODE ? "Explore Lehengas" : "Explore Collections"}
           </EditorialButton>
           <EditorialButton to="/contact" variant="outlineDark">
             Visit or Write to Us

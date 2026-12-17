@@ -12,6 +12,7 @@ import {
   getAvailableStock,
   isStorefrontVisibleProduct,
 } from "../../config/storefrontCategories";
+import { shuffleProducts } from "../../utils/productRandomizer";
 
 export default function OccasionEdit() {
   const { products, loading } = useStore();
@@ -48,10 +49,13 @@ export default function OccasionEdit() {
         .toLowerCase();
       return activeConfig.keywords.some((kw) => hay.includes(kw));
     });
-    if (STOREFRONT_LEHENGA_ONLY_MODE && keywordMatches.length === 0) {
-      return inStock;
-    }
-    return keywordMatches;
+    const candidates =
+      STOREFRONT_LEHENGA_ONLY_MODE && keywordMatches.length === 0
+        ? inStock
+        : keywordMatches;
+    return shuffleProducts(candidates, {
+      salt: `occasion-edit-${activeConfig.id}`,
+    });
   }, [products, activeConfig]);
 
   const displayed = expanded ? matchedProducts : matchedProducts.slice(0, 4);

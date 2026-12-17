@@ -71,11 +71,13 @@ export default function Footer() {
               </li>
               {!STOREFRONT_LEHENGA_ONLY_MODE && (
                 <>
+                  {/* All Collections link commented out for now while collections are empty
                   <li>
                     <Link to="/shop" className="hover:text-[#F1D889] transition-colors">
                       All Collections
                     </Link>
                   </li>
+                  */}
                   <li>
                     <Link to="/shop/saree" className="hover:text-[#F1D889] transition-colors">
                       Sarees

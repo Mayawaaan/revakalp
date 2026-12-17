@@ -59,12 +59,24 @@ async function fetchProducts(apiBase) {
     console.warn("[build-seo] SEO_SKIP_PRODUCTS=1: building without product pages.");
     return [];
   }
+  // Wait between attempts so a cold-starting or rate-limited API can recover. On 429
+  // the server's Retry-After is honoured, capped so a build never stalls indefinitely.
+  const MAX_ATTEMPTS = 4;
+  const MAX_RATE_LIMIT_WAIT_MS = 11 * 60_000;
+  const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
   let lastError;
-  for (let attempt = 1; attempt <= 3; attempt += 1) {
+  for (let attempt = 1; attempt <= MAX_ATTEMPTS; attempt += 1) {
+    let waitMs = 5_000 * attempt;
     try {
       const res = await fetch(`${apiBase}/api/products`, {
         signal: AbortSignal.timeout(90_000),
       });
+      if (res.status === 429) {
+        const retryAfter = Number(res.headers.get("retry-after"));
+        if (Number.isFinite(retryAfter) && retryAfter > 0) {
+          waitMs = Math.min((retryAfter + 2) * 1000, MAX_RATE_LIMIT_WAIT_MS);
+        }
+      }
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const data = await res.json();
       const list = Array.isArray(data) ? data : data?.products;
@@ -73,6 +85,10 @@ async function fetchProducts(apiBase) {
     } catch (err) {
       lastError = err;
       console.warn(`[build-seo] product fetch attempt ${attempt} failed: ${err.message}`);
+      if (attempt < MAX_ATTEMPTS) {
+        console.warn(`[build-seo] retrying in ${Math.round(waitMs / 1000)}s...`);
+        await sleep(waitMs);
+      }
     }
   }
   throw new Error(
